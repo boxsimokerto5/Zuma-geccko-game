@@ -147,3 +147,29 @@
     transform: scale(1.12);
   }
 }
+
+.brand-logo-halo {
+  filter:
+    drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.92))
+    drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+}
+
+.brand-logo-halo-strong {
+  filter:
+    drop-shadow(0 0 2.5px rgba(255, 255, 255, 0.96))
+    drop-shadow(0 4px 10px rgba(8, 26, 8, 0.55));
+}
+
+.brand-float {
+  animation: brandGentleFloat 3.6s ease-in-out infinite;
+}
+
+@keyframes brandGentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+

@@ -32,6 +32,41 @@ const MUSIC_LABELS: Record<MusicTrack, string> = {
 
 const MUSIC_ORDER: MusicTrack[] = ['chill', 'intense', 'off'];
 
+const BRAND_LOGO_SRC = '/assets/aistudio/1798442280631_317b8e9d.png';
+
+/**
+ * Tight-cropped transparent render of the Geccko Game logo preserving all rainbow sparkles.
+ * Exact crop box inside 1024x1024 canvas: x=48..976 (928w), y=176..868 (692h).
+ */
+function GecckoBrandLogo({
+  className = '',
+  strongHalo = false,
+}: {
+  className?: string;
+  strongHalo?: boolean;
+}) {
+  return (
+    <div
+      className={`relative aspect-[928/692] overflow-hidden select-none shrink-0 ${
+        strongHalo ? 'brand-logo-halo-strong' : 'brand-logo-halo'
+      } ${className}`}
+    >
+      <img
+        src={BRAND_LOGO_SRC}
+        alt="Geccko Game"
+        draggable={false}
+        className="absolute max-w-none pointer-events-none"
+        style={{
+          left: '-5.17%',
+          top: '-25.43%',
+          width: '110.34%',
+          height: '147.98%',
+        }}
+      />
+    </div>
+  );
+}
+
 function ScarabLifeIcon({ active }: { active: boolean }) {
   return (
     <svg
@@ -419,9 +454,21 @@ export default function App() {
         </div>
       )}
 
+      {/* In-game bottom-left developer logo badge (non-blocking, balances bottom-right Swap button) */}
+      {hud.phase === 'PLAYING' && (
+        <div className="pointer-events-none fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 opacity-90">
+          <GecckoBrandLogo className="w-20 sm:w-28" />
+        </div>
+      )}
+
       {/* Title Screen Overlay over Live Sunlit 3D Rescue Meadow */}
       {hud.phase === 'TITLE' && !hud.webglError && (
         <div className="fixed inset-0 z-30 flex flex-col items-center justify-between pt-4 sm:pt-6 [@media(max-height:500px)]:pt-2 pointer-events-none">
+          {/* Developer Brand Emblem top-left */}
+          <div className="pointer-events-none fixed top-2.5 left-2.5 sm:top-4 sm:left-5 z-40 brand-float">
+            <GecckoBrandLogo className="w-20 sm:w-32 [@media(max-height:500px)]:w-20" strongHalo />
+          </div>
+
           <div className="px-4 [@media(max-height:500px)]:scale-85">
             <ZumaTitleEmblem />
           </div>
@@ -599,6 +646,9 @@ export default function App() {
                   </span>
                 )}
               </div>
+              <div className="text-[10px] tracking-[0.2em] uppercase text-sky-100/75 font-semibold">
+                © Geccko Game
+              </div>
             </div>
           </div>
         </div>
@@ -607,9 +657,10 @@ export default function App() {
       {/* Pause Modal */}
       {hud.phase === 'PAUSED' && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
-          <div className="stone-panel rounded-2xl max-w-sm w-full p-7 text-center flex flex-col gap-5">
+          <div className="stone-panel rounded-2xl max-w-sm w-full p-7 text-center flex flex-col items-center gap-4">
+            <GecckoBrandLogo className="w-24 sm:w-28 -mb-1" strongHalo />
             <h2 className="font-display text-3xl font-bold gold-text">Permainan Dijeda</h2>
-            <div className="flex items-center justify-center gap-1.5 bg-[#2a170a]/75 border border-amber-400/35 rounded-full p-1">
+            <div className="w-full flex items-center justify-center gap-1.5 bg-[#2a170a]/75 border border-amber-400/35 rounded-full p-1">
               {MUSIC_ORDER.map((track) => {
                 const active = hud.musicTrack === track;
                 return (
@@ -629,7 +680,7 @@ export default function App() {
                 );
               })}
             </div>
-            <div className="flex flex-col gap-2.5">
+            <div className="w-full flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={() => engineRef.current?.togglePause()}
@@ -721,6 +772,9 @@ export default function App() {
                 Menu Utama
               </button>
             </div>
+            <div className="flex justify-center pt-1 opacity-90">
+              <GecckoBrandLogo className="w-20" />
+            </div>
           </div>
         </div>
       )}
@@ -728,7 +782,8 @@ export default function App() {
       {/* Victory / Game Over Modal */}
       {(hud.phase === 'VICTORY' || hud.phase === 'GAME_OVER') && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
-          <div className="stone-panel rounded-2xl max-w-md w-full p-7 text-center flex flex-col gap-5">
+          <div className="stone-panel rounded-2xl max-w-md w-full p-7 text-center flex flex-col items-center gap-4">
+            <GecckoBrandLogo className="w-24 sm:w-28 -mb-1" strongHalo />
             <div>
               <p className="text-xs uppercase tracking-[0.26em] text-amber-200/90 mb-1">
                 {hud.phase === 'VICTORY'
@@ -740,7 +795,7 @@ export default function App() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 py-3 border-y border-amber-400/35">
+            <div className="w-full grid grid-cols-2 gap-4 py-3 border-y border-amber-400/35">
               <div>
                 <div className="text-[11px] text-amber-100/80">Skor Akhir</div>
                 <div className="font-display text-2xl font-bold text-amber-100 tabular-nums">
@@ -755,7 +810,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-2.5">
+            <div className="w-full flex flex-col gap-2.5">
               <button
                 type="button"
                 onClick={() => engineRef.current?.startGame(hud.mode)}
