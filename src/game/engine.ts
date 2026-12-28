@@ -402,16 +402,24 @@ export class ZumaEngine {
     const tanHalfV = Math.tan(vFovRad * 0.5);
     const tanHalfH = tanHalfV * aspect;
 
-    // Fit taller vertical Rescue track cleanly on both portrait phones & wide desktops
-    const worldW = this.levelDef.isRescue ? 22.0 : 22.2;
-    const worldH = this.levelDef.isRescue ? 27.6 : 16.6;
-    const distByH = (worldH * 0.5) / tanHalfV;
-    const distByW = (worldW * 0.5) / Math.max(0.18, tanHalfH);
-    const camY = Math.max(distByH, distByW) * 0.96;
+    // Fit vertical Rescue track cleanly inside safe area between top wooden HUD and bottom logo/Swap bar
+    const isRescue = !!this.levelDef.isRescue;
+    const isPortrait = aspect < 0.95;
+    const topSafePx = isPortrait ? 58 : 66;
+    const bottomSafePx = isPortrait ? 66 : 62;
+    const safeFrac = THREE.MathUtils.clamp((h - topSafePx - bottomSafePx) / Math.max(1, h), 0.66, 0.92);
 
-    // Slight overhead angle keeps plump marbles round and centered cleanly between top HUD and bottom controls
-    const tiltZ = aspect < 1.2 ? camY * 0.11 : camY * 0.15;
-    const centerZ = this.levelDef.isRescue ? -0.8 : -0.12;
+    const worldW = isRescue ? 22.8 : 22.4;
+    const worldH = isRescue ? 25.4 : 16.8;
+    const distByH = (worldH * 0.5) / (tanHalfV * safeFrac);
+    const distByW = (worldW * 0.5) / Math.max(0.16, tanHalfH);
+    const camY = Math.max(distByH, distByW) * 1.01;
+
+    // Gentle overhead angle keeps plump marbles round and centered cleanly inside safe area
+    const tiltZ = aspect < 1.2 ? camY * 0.08 : camY * 0.14;
+    const visWorldH = 2 * camY * tanHalfV;
+    const asymShiftZ = ((bottomSafePx - topSafePx) * 0.5 / Math.max(1, h)) * visWorldH;
+    const centerZ = (isRescue ? -0.75 : -0.12) + asymShiftZ;
 
     if (this.phase === 'TITLE') {
       const swayX = Math.sin(elapsed * 0.28) * 1.2;

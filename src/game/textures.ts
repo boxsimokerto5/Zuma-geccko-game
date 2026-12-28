@@ -34,24 +34,38 @@ function configureDataTexture(
   return tex;
 }
 
+import portraitMeadowBg from '../assets/images/portrait_meadow_bg_1798462536264.jpg';
+import portraitSunnyGroveBg from '../assets/images/portrait_sunny_grove_bg_1798462538283.jpg';
+import portraitOrchidValleyBg from '../assets/images/portrait_orchid_valley_bg_1798462535216.jpg';
+import portraitGoldenGladeBg from '../assets/images/portrait_golden_glade_bg_1798462538925.jpg';
+import portraitBambooForestBg from '../assets/images/portrait_bamboo_forest_bg_1798462538705.jpg';
+import portraitSunTempleBg from '../assets/images/portrait_sun_temple_bg_1798462539116.jpg';
+import scarabShooterImg from '../assets/images/scarab_shooter_1798447293488.jpg';
+import explorerPanicImg from '../assets/images/explorer_panic_1798447295111.jpg';
+import explorerHappyImg from '../assets/images/explorer_happy_1798447296703.jpg';
+import boulderRopesImg from '../assets/images/cracked_boulder_ropes_1798447294992.jpg';
+import bladeImg from '../assets/images/knife_blade_1798447295520.jpg';
+import woodenCageImg from '../assets/images/wooden_cage_clean_1798453121325.jpg';
+import scarabBaseImg from '../assets/images/stone_scarab_base_1798453076394.jpg';
+
 const THEME_BG_URLS: Record<string, string> = {
-  meadow: '/src/assets/images/jungle_meadow_bg_1798447290530.jpg',
-  sunnyGrove: '/src/assets/images/sunny_grove_bg_1798448692896.jpg',
-  orchid: '/src/assets/images/orchid_valley_bg_1798448693668.jpg',
-  goldenGlade: '/src/assets/images/golden_glade_bg_1798448693991.jpg',
-  bamboo: '/src/assets/images/bamboo_forest_bg_1798448695131.jpg',
-  sunTemple: '/src/assets/images/scarab_temple_bg_1798448693051.jpg',
+  meadow: portraitMeadowBg,
+  sunnyGrove: portraitSunnyGroveBg,
+  orchid: portraitOrchidValleyBg,
+  goldenGlade: portraitGoldenGladeBg,
+  bamboo: portraitBambooForestBg,
+  sunTemple: portraitSunTempleBg,
 };
 
 const ASSET_URLS = {
   meadowBg: THEME_BG_URLS.meadow,
-  scarab: '/src/assets/images/scarab_shooter_1798447293488.jpg',
-  explorerPanic: '/src/assets/images/explorer_panic_1798447295111.jpg',
-  explorerHappy: '/src/assets/images/explorer_happy_1798447296703.jpg',
-  boulderRopes: '/src/assets/images/cracked_boulder_ropes_1798447294992.jpg',
-  blade: '/src/assets/images/knife_blade_1798447295520.jpg',
-  woodenCage: '/src/assets/images/wooden_cage_clean_1798453121325.jpg',
-  scarabBase: '/src/assets/images/stone_scarab_base_1798453076394.jpg',
+  scarab: scarabShooterImg,
+  explorerPanic: explorerPanicImg,
+  explorerHappy: explorerHappyImg,
+  boulderRopes: boulderRopesImg,
+  blade: bladeImg,
+  woodenCage: woodenCageImg,
+  scarabBase: scarabBaseImg,
 } as const;
 
 type ChromaKeyMode = 'green' | 'magenta' | 'none';
@@ -143,7 +157,9 @@ function attachSpriteImage(
   }
 
   const img = new Image();
-  img.crossOrigin = 'anonymous';
+  if (/^https?:/i.test(url)) {
+    img.crossOrigin = 'anonymous';
+  }
   img.decoding = 'async';
   img.onload = () => {
     const sx = Math.floor((crop?.x0 ?? 0) * img.naturalWidth);
@@ -151,8 +167,8 @@ function attachSpriteImage(
     const sw = Math.max(1, Math.floor(((crop?.x1 ?? 1) - (crop?.x0 ?? 0)) * img.naturalWidth));
     const sh = Math.max(1, Math.floor(((crop?.y1 ?? 1) - (crop?.y0 ?? 0)) * img.naturalHeight));
 
-    // Cap max texture dim to 1024px for crisp detail & fast GPU upload
-    const maxDim = mode === 'none' ? 1024 : 768;
+    // Keep portrait 9:16 backgrounds razor sharp on tall phones while capping sprite upload cost
+    const maxDim = mode === 'none' ? 1408 : 768;
     const scale = Math.min(1, maxDim / Math.max(sw, sh));
     const outW = Math.max(1, Math.round(sw * scale));
     const outH = Math.max(1, Math.round(sh * scale));
@@ -162,7 +178,7 @@ function attachSpriteImage(
     out.height = outH;
     const octx = out.getContext('2d')!;
     if (mode === 'none') {
-      octx.filter = 'saturate(1.18) contrast(1.08)';
+      octx.filter = 'saturate(1.06) contrast(1.03)';
     }
     octx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
     octx.filter = 'none';
@@ -355,121 +371,29 @@ function drawFlagstone(
   ctx.restore();
 }
 
-// Lush sunlit jungle meadow floor with sky canopy glow, angular flagstones & grass tufts
+// Seamless full-bleed 9:16 portrait jungle background with matching soft gradient fallback
 export function createJungleMeadowTexture(
   theme: TempleTheme,
   maxAnisotropy: number,
-  isRescue = false,
+  _isRescue = false,
 ): THREE.CanvasTexture {
-  const size = 1024;
+  const w = 576;
+  const h = 1024;
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = w;
+  canvas.height = h;
   const ctx = canvas.getContext('2d')!;
 
-  const cx = isRescue ? size * 0.61 : size * 0.5;
-  const cy = isRescue ? size * 0.34 : size * 0.48;
+  // Smooth theme-matched sunlit clearing fallback (zero sky-horizon seam during initial frame)
+  ctx.fillStyle = theme.bgHex;
+  ctx.fillRect(0, 0, w, h);
 
-  // Base deep lush meadow green
-  const baseGrad = ctx.createLinearGradient(0, 0, 0, size);
-  baseGrad.addColorStop(0, isRescue ? '#3c9638' : '#2d7529');
-  baseGrad.addColorStop(0.28, theme.floorBase);
-  baseGrad.addColorStop(1, '#266623');
-  ctx.fillStyle = baseGrad;
-  ctx.fillRect(0, 0, size, size);
-
-  // Misty turquoise sunlit distant jungle clearing along the top horizon (matches screenshot!)
-  if (isRescue) {
-    const skyGlow = ctx.createLinearGradient(0, 0, 0, size * 0.14);
-    skyGlow.addColorStop(0, 'rgba(130, 235, 255, 0.72)');
-    skyGlow.addColorStop(0.55, 'rgba(110, 224, 152, 0.32)');
-    skyGlow.addColorStop(1, 'rgba(70, 175, 70, 0)');
-    ctx.fillStyle = skyGlow;
-    ctx.fillRect(0, 0, size, size * 0.16);
-  }
-
-  // Bright golden-lime sunbeam patch glowing softly behind the scarab
-  const sunGrad = ctx.createRadialGradient(cx, cy, 30, cx, cy, size * 0.44);
-  sunGrad.addColorStop(0, 'rgba(218, 255, 72, 0.72)');
-  sunGrad.addColorStop(0.42, 'rgba(142, 224, 52, 0.34)');
-  sunGrad.addColorStop(1, 'rgba(40, 110, 30, 0)');
-  ctx.fillStyle = sunGrad;
-  ctx.fillRect(0, 0, size, size);
-
-  // Soft mossy shade pools around edges for rich painterly depth
-  const shadeCoords: [number, number, number][] = [
-    [size * 0.1, size * 0.82, 260],
-    [size * 0.9, size * 0.84, 240],
-    [size * 0.55, size * 0.88, 220],
-    [size * 0.15, size * 0.18, 190],
-    [size * 0.92, size * 0.25, 200],
-  ];
-  for (const [sx, sy, sr] of shadeCoords) {
-    const g = ctx.createRadialGradient(sx, sy, 15, sx, sy, sr);
-    g.addColorStop(0, 'rgba(18, 62, 18, 0.45)');
-    g.addColorStop(1, 'rgba(18, 62, 18, 0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Scattered angular mossy flagstones curving through the meadow (just like screenshot!)
-  const stoneColor = '#7d9e4d';
-  const stoneHi = 'rgba(220, 240, 160, 0.48)';
-  const stoneCoords: [number, number, number, number, number][] = isRescue
-    ? [
-        [520, 520, 66, 40, -0.2], [575, 550, 52, 34, 0.15], [505, 575, 48, 30, 0.3],
-        [455, 620, 68, 42, -0.1], [545, 610, 58, 38, 0.2], [600, 645, 46, 30, -0.25],
-        [410, 675, 76, 46, 0.08], [495, 695, 64, 38, -0.15], [570, 725, 56, 34, 0.18],
-        [365, 735, 62, 36, -0.22], [440, 760, 72, 42, 0.12], [525, 795, 66, 40, -0.08],
-        [635, 700, 52, 32, 0.28], [670, 580, 54, 34, -0.18], [715, 525, 46, 28, 0.22],
-        [680, 465, 50, 30, -0.12], [635, 425, 42, 26, 0.16], [420, 825, 68, 38, -0.1],
-      ]
-    : [
-        [240, 300, 62, 38, 0.15], [310, 340, 50, 30, -0.2], [690, 310, 64, 38, -0.15],
-        [750, 360, 48, 30, 0.25], [260, 690, 68, 42, -0.12], [340, 730, 54, 34, 0.2],
-        [690, 680, 70, 42, 0.14], [610, 740, 56, 34, -0.18], [500, 810, 64, 38, 0.08],
-        [510, 210, 60, 34, -0.1], [440, 235, 48, 28, 0.2], [580, 240, 46, 28, -0.22],
-      ];
-  for (const [x, y, w, h, rot] of stoneCoords) {
-    drawFlagstone(ctx, x, y, w, h, rot, stoneColor, stoneHi);
-  }
-
-  // Painted stylized grass tuft clusters
-  for (let i = 0; i < 650; i++) {
-    const gx = Math.random() * size;
-    const gy = Math.random() * size;
-    const tall = 10 + Math.random() * 14;
-    ctx.strokeStyle = i % 3 === 0 ? 'rgba(195, 250, 95, 0.48)' : 'rgba(22, 82, 22, 0.36)';
-    ctx.lineWidth = 2.4;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(gx, gy);
-    ctx.quadraticCurveTo(gx - 3, gy - tall * 0.6, gx - 5, gy - tall);
-    ctx.moveTo(gx, gy);
-    ctx.quadraticCurveTo(gx + 3, gy - tall * 0.55, gx + 6, gy - tall * 0.85);
-    ctx.stroke();
-  }
-
-  // Cheerful crisp white & yellow meadow wildflowers
-  for (let i = 0; i < 52; i++) {
-    const fx = Math.random() * size;
-    const fy = Math.random() * size;
-    if (Math.hypot(fx - cx, fy - cy) < 155) continue;
-    const petalColor = i % 3 === 0 ? '#ffe033' : '#ffffff';
-    for (let p = 0; p < 5; p++) {
-      const a = (p / 5) * Math.PI * 2;
-      ctx.fillStyle = petalColor;
-      ctx.beginPath();
-      ctx.arc(fx + Math.cos(a) * 5.2, fy + Math.sin(a) * 5.2, 3.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = i % 3 === 0 ? '#d97706' : '#facc15';
-    ctx.beginPath();
-    ctx.arc(fx, fy, 3.1, 0, Math.PI * 2);
-    ctx.fill();
-  }
+  const clearing = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.08, w * 0.5, h * 0.5, h * 0.55);
+  clearing.addColorStop(0, theme.floorRing);
+  clearing.addColorStop(0.55, theme.floorBase);
+  clearing.addColorStop(1, theme.bgHex);
+  ctx.fillStyle = clearing;
+  ctx.fillRect(0, 0, w, h);
 
   const tex = configureColorTexture(canvas, maxAnisotropy);
   const bgUrl = THEME_BG_URLS[theme.id] ?? ASSET_URLS.meadowBg;
@@ -915,11 +839,29 @@ export function createWoodenCageTexture(): THREE.CanvasTexture {
   fallback.width = 256;
   fallback.height = 256;
   const ctx = fallback.getContext('2d')!;
+  ctx.clearRect(0, 0, 256, 256);
+  // Iron vertical bars first (behind wooden top & bottom beams)
+  for (const bx of [76, 128, 180]) {
+    ctx.fillStyle = '#525866';
+    ctx.fillRect(bx - 5, 36, 10, 184);
+    ctx.fillStyle = '#9aa3b2';
+    ctx.fillRect(bx - 2, 36, 3, 184);
+    ctx.strokeStyle = '#261a10';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(bx - 5, 36, 10, 184);
+  }
+  // Wooden frame beams
   ctx.fillStyle = '#9b6434';
-  ctx.fillRect(16, 16, 224, 28);
-  ctx.fillRect(16, 212, 224, 28);
-  ctx.fillRect(16, 44, 24, 168);
-  ctx.fillRect(216, 44, 24, 168);
+  ctx.fillRect(16, 42, 24, 172);
+  ctx.fillRect(216, 42, 24, 172);
+  ctx.fillRect(12, 16, 232, 30);
+  ctx.fillRect(12, 210, 232, 30);
+  ctx.strokeStyle = '#3b210e';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(12, 16, 232, 30);
+  ctx.strokeRect(12, 210, 232, 30);
+  ctx.strokeRect(16, 46, 24, 164);
+  ctx.strokeRect(216, 46, 24, 164);
   const tex = configureColorTexture(fallback, 8);
   return attachSpriteImage(tex, ASSET_URLS.woodenCage, 'green');
 }

@@ -329,7 +329,7 @@ export default function App() {
       {/* Playing HUD: warm carved wood-and-gold plank bar along top edge matching mockup */}
       {hud.phase !== 'TITLE' && (
         <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col items-center">
-          <div className="pointer-events-auto wood-top-banner relative w-full flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-5 py-2 sm:py-2.5">
+          <div className="pointer-events-auto wood-top-banner relative w-full flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-5 pt-[max(0.4rem,env(safe-area-inset-top))] pb-1.5 sm:py-2">
             {/* Corner iron/gold rivets */}
             <span className="hidden sm:block absolute left-1.5 bottom-1.5 w-2 h-2 rounded-full bg-[#e6b85c] border border-[#3f220c]" />
             <span className="hidden sm:block absolute right-1.5 bottom-1.5 w-2 h-2 rounded-full bg-[#e6b85c] border border-[#3f220c]" />
@@ -437,11 +437,11 @@ export default function App() {
 
       {/* Bottom-Right Leafy Floral Carved Wood Marble Swap Button (Playing only) */}
       {hud.phase === 'PLAYING' && (
-        <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center">
+        <div className="fixed bottom-[max(0.45rem,env(safe-area-inset-bottom))] right-2.5 sm:bottom-3.5 sm:right-4 z-20 flex items-center">
           {/* Decorative jungle vine, leaves & sunny yellow 5-petal flower hugging left edge of Swap button */}
           <svg
             viewBox="0 0 110 70"
-            className="pointer-events-none absolute -left-8 -bottom-1.5 w-20 h-14 drop-shadow-[0_2px_4px_rgba(8,26,8,0.55)]"
+            className="pointer-events-none absolute -left-6 sm:-left-8 -bottom-1 sm:-bottom-1.5 w-15 h-10 sm:w-20 sm:h-14 drop-shadow-[0_2px_4px_rgba(8,26,8,0.55)]"
             aria-hidden="true"
           >
             <path d="M98,56 Q62,64 26,48 Q8,40 4,58" fill="none" stroke="#6b4423" strokeWidth="4.5" strokeLinecap="round" />
@@ -469,29 +469,29 @@ export default function App() {
             type="button"
             onClick={() => engineRef.current?.swapMarble()}
             disabled={!hud.canSwap}
-            className="wood-swap-pill relative z-10 px-3.5 sm:px-4 h-11 sm:h-12 rounded-full flex items-center gap-2.5 text-sm font-bold cursor-pointer disabled:opacity-60"
+            className="wood-swap-pill relative z-10 px-3 sm:px-4 h-10 sm:h-11 rounded-full flex items-center gap-2 text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-60"
             title="Tukar bola (Spasi / Klik Kanan)"
           >
             <div className="flex items-center -space-x-1.5">
               <span
-                className="w-6 h-6 rounded-full border-2 border-[#fff3cf]/90 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.35),inset_2px_2px_3px_rgba(255,255,255,0.45)]"
+                className="w-5.5 h-5.5 sm:w-6 sm:h-6 rounded-full border-2 border-[#fff3cf]/90 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.35),inset_2px_2px_3px_rgba(255,255,255,0.45)]"
                 style={{ background: currentColor.hex }}
               />
               <span
-                className="w-5 h-5 rounded-full border-2 border-[#fff3cf]/85 shadow-[inset_-2px_-2px_3px_rgba(0,0,0,0.35),inset_2px_2px_3px_rgba(255,255,255,0.45)]"
+                className="w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full border-2 border-[#fff3cf]/85 shadow-[inset_-2px_-2px_3px_rgba(0,0,0,0.35),inset_2px_2px_3px_rgba(255,255,255,0.45)]"
                 style={{ background: nextColor.hex }}
               />
             </div>
-            <RefreshCw className="w-4 h-4 text-[#fff3cf] drop-shadow" strokeWidth={2.5} />
+            <RefreshCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#fff3cf] drop-shadow" strokeWidth={2.5} />
             <span className="whitespace-nowrap drop-shadow-[0_1px_2px_rgba(40,18,6,0.85)]">Tukar</span>
           </button>
         </div>
       )}
 
-      {/* In-game bottom-left developer logo badge (non-blocking, balances bottom-right Swap button) */}
+      {/* In-game bottom-left developer logo badge (clear of bottom marble rail) */}
       {hud.phase === 'PLAYING' && (
-        <div className="pointer-events-none fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 opacity-90">
-          <GecckoBrandLogo className="w-20 sm:w-28" />
+        <div className="pointer-events-none fixed bottom-[max(0.4rem,env(safe-area-inset-bottom))] left-2.5 sm:bottom-3.5 sm:left-4 z-20 opacity-95">
+          <GecckoBrandLogo className="w-[68px] sm:w-24" />
         </div>
       )}
 

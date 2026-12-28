@@ -403,16 +403,16 @@ export function buildRescueTrap(
     toneMapped: false,
   });
   // Exact 3:4 aspect ratio matching explorer_panic / explorer_happy sprites
-  const explorerGeo = new THREE.PlaneGeometry(3.45, 4.6);
+  const explorerGeo = new THREE.PlaneGeometry(3.35, 4.46);
   const explorerPlane = new THREE.Mesh(explorerGeo, explorerMat);
   explorerPlane.rotation.x = -Math.PI * 0.46;
-  explorerPlane.position.set(-0.08, 0.72, 0.2);
+  explorerPlane.position.set(-0.04, 0.72, 0.25);
   explorerPlane.renderOrder = 2;
   chamber.add(explorerPlane);
   disposables.push(explorerGeo, explorerMat);
 
   // Illustrated wooden cage front sprite layered cleanly IN FRONT of the explorer (transparent gaps between iron bars!)
-  const cageGeo = new THREE.PlaneGeometry(5.95, 5.95);
+  const cageGeo = new THREE.PlaneGeometry(5.75, 5.75);
   const cageMat = new THREE.MeshBasicMaterial({
     map: cageTex,
     transparent: true,
@@ -428,12 +428,13 @@ export function buildRescueTrap(
   chamber.add(cageFront);
   disposables.push(cageGeo, cageMat);
 
-  // Illustrated cracked granite boulder sprite suspended above the wooden cage roof beam!
+  // Illustrated cracked granite boulder sprite suspended snugly right above the wooden cage roof beam!
+  const baseBoulderZ = ropePos[1] + 2.15;
   const boulderGroup = new THREE.Group();
-  boulderGroup.position.set(ropePos[0], 1.48, ropePos[1] + 2.25);
+  boulderGroup.position.set(ropePos[0], 1.48, baseBoulderZ);
   group.add(boulderGroup);
 
-  const boulderPlaneGeo = new THREE.PlaneGeometry(4.6, 3.0);
+  const boulderPlaneGeo = new THREE.PlaneGeometry(4.65, 3.05);
   const boulderPlaneMat = new THREE.MeshBasicMaterial({
     map: boulderTex,
     transparent: true,
@@ -530,9 +531,9 @@ export function buildRescueTrap(
     },
     updateTrap(elapsed, danger, droppedProgress) {
       if (droppedProgress > 0) {
-        // Boulder drops sharply onto chamber!
+        // Boulder drops squarely onto the raised wooden cage!
         ropeGroup.visible = false;
-        const dropZ = ropePos[1] + 2.25 + droppedProgress * 4.5;
+        const dropZ = baseBoulderZ + droppedProgress * (chamberPos[1] - baseBoulderZ);
         boulderGroup.position.set(ropePos[0], 1.48 - droppedProgress * 0.28, dropZ);
         boulderGroup.rotation.y = droppedProgress * 0.14;
         explorerPlane.scale.y = Math.max(0.28, 1 - droppedProgress * 0.72);
@@ -542,13 +543,13 @@ export function buildRescueTrap(
       ropeGroup.visible = true;
       explorerPlane.scale.y = 1;
       const shake = currentMood === 'happy' ? 0 : (0.04 + danger * 0.14);
-      explorerPlane.position.x = Math.sin(elapsed * 26) * shake;
+      explorerPlane.position.x = -0.04 + Math.sin(elapsed * 26) * shake;
       if (currentMood === 'happy') {
         explorerPlane.position.y = 0.72 + Math.abs(Math.sin(elapsed * 8)) * 0.42;
       } else {
         explorerPlane.position.y = 0.72;
       }
-      boulderGroup.position.set(ropePos[0], 1.48, ropePos[1] + 2.25);
+      boulderGroup.position.set(ropePos[0], 1.48, baseBoulderZ);
       boulderGroup.rotation.y = Math.sin(elapsed * (3 + danger * 9)) * (0.02 + danger * 0.075);
       knotGlow.scale.setScalar(0.85 + Math.sin(elapsed * 8) * 0.2 + danger * 0.4);
       (knotGlow.material as THREE.MeshBasicMaterial).color.setHex(danger > 0.7 ? 0xff3b30 : 0xffd54f);
@@ -613,9 +614,9 @@ export function buildTempleArena(
   const floorTex = createJungleMeadowTexture(theme, maxAnisotropy, isRescue);
   disposables.push(stoneBump, floorTex);
 
-  // Dynamic 4:3 sunlit jungle meadow PlaneGeometry scaled via cover math to ALWAYS fill 100% of any viewport!
-  const BASE_BG_W = 28.0;
-  const BASE_BG_H = 21.0;
+  // Full-bleed 9:16 portrait jungle background PlaneGeometry scaled via cover math to fill 100% of any viewport!
+  const BASE_BG_W = 18.0;
+  const BASE_BG_H = 32.0;
   const BG_ASPECT = BASE_BG_W / BASE_BG_H;
   const floorGeo = new THREE.PlaneGeometry(BASE_BG_W, BASE_BG_H);
   const floorMat = new THREE.MeshBasicMaterial({
@@ -786,8 +787,8 @@ export function buildTempleArena(
     rivetCount,
     disposables,
     fitBackground(centerX: number, centerZ: number, viewW: number, viewH: number) {
-      // Exact CSS object-fit: cover math with slight bleed margin so zero green bars ever appear!
-      const bleed = 1.06;
+      // Exact CSS object-fit: cover math with bleed margin so zero seams or bars ever appear!
+      const bleed = 1.08;
       const targetW = viewW * bleed;
       const targetH = viewH * bleed;
       let coverW: number;
