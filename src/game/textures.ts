@@ -141,6 +141,18 @@ function applyChromaKey(
   ctx.putImageData(imgData, 0, 0);
 }
 
+function paintIntoCanvasTexture(tex: THREE.CanvasTexture, src: HTMLCanvasElement): void {
+  const target = tex.image as HTMLCanvasElement | undefined;
+  if (!target || typeof target.getContext !== 'function') return;
+  const tw = target.width;
+  const th = target.height;
+  const tctx = target.getContext('2d');
+  if (!tctx) return;
+  tctx.clearRect(0, 0, tw, th);
+  tctx.drawImage(src, 0, 0, src.width, src.height, 0, 0, tw, th);
+  tex.needsUpdate = true;
+}
+
 function attachSpriteImage(
   tex: THREE.CanvasTexture,
   url: string,
@@ -148,11 +160,11 @@ function attachSpriteImage(
   crop?: CropRect,
   tintHex?: string,
 ): THREE.CanvasTexture {
+  const targetCanvas = tex.image as HTMLCanvasElement;
   const cacheKey = `${url}|${mode}|${crop?.x0 ?? 0},${crop?.y0 ?? 0},${crop?.x1 ?? 1},${crop?.y1 ?? 1}|${tintHex ?? ''}`;
   const cached = processedCanvasCache.get(cacheKey);
   if (cached) {
-    tex.image = cached;
-    tex.needsUpdate = true;
+    paintIntoCanvasTexture(tex, cached);
     return tex;
   }
 
@@ -167,24 +179,26 @@ function attachSpriteImage(
     const sw = Math.max(1, Math.floor(((crop?.x1 ?? 1) - (crop?.x0 ?? 0)) * img.naturalWidth));
     const sh = Math.max(1, Math.floor(((crop?.y1 ?? 1) - (crop?.y0 ?? 0)) * img.naturalHeight));
 
-    // Keep portrait 9:16 backgrounds razor sharp on tall phones while capping sprite upload cost
-    const maxDim = mode === 'none' ? 1408 : 768;
-    const scale = Math.min(1, maxDim / Math.max(sw, sh));
-    const outW = Math.max(1, Math.round(sw * scale));
-    const outH = Math.max(1, Math.round(sh * scale));
+    // Process at target canvas size so WebGL2 immutable texStorage2D dimensions NEVER change!
+    const outW = Math.max(1, targetCanvas.width);
+    const outH = Math.max(1, targetCanvas.height);
 
     const out = document.createElement('canvas');
     out.width = outW;
     out.height = outH;
-    const octx = out.getContext('2d')!;
-    if (mode === 'none') {
-      octx.filter = 'saturate(1.06) contrast(1.03)';
-    }
+    const octx = out.getContext('2d');
+    if (!octx) return;
+    octx.clearRect(0, 0, outW, outH);
+    octx.imageSmoothingEnabled = true;
+    octx.imageSmoothingQuality = 'high';
     octx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
-    octx.filter = 'none';
 
     if (mode !== 'none') {
-      applyChromaKey(octx, outW, outH, mode);
+      try {
+        applyChromaKey(octx, outW, outH, mode);
+      } catch {
+        // Leave drawn image intact if pixel read is restricted
+      }
     }
 
     if (tintHex) {
@@ -197,8 +211,10 @@ function attachSpriteImage(
     }
 
     processedCanvasCache.set(cacheKey, out);
-    tex.image = out;
-    tex.needsUpdate = true;
+    paintIntoCanvasTexture(tex, out);
+  };
+  img.onerror = () => {
+    console.warn('[Zuma] Failed to load texture asset:', url);
   };
   img.src = url;
   return tex;
@@ -377,8 +393,8 @@ export function createJungleMeadowTexture(
   maxAnisotropy: number,
   _isRescue = false,
 ): THREE.CanvasTexture {
-  const w = 576;
-  const h = 1024;
+  const w = 720;
+  const h = 1280;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -809,8 +825,23 @@ export function createBoulderTexture(): THREE.CanvasTexture {
 // High-detail illustrated cracked boulder cutout cropped cleanly from the combined artwork
 export function createBoulderSpriteTexture(): THREE.CanvasTexture {
   const fallback = document.createElement('canvas');
-  fallback.width = 256;
-  fallback.height = 168;
+  fallback.width = 512;
+  fallback.height = 350;
+  const ctx = fallback.getContext('2d')!;
+  ctx.clearRect(0, 0, 512, 350);
+  // Subtle stone boulder silhouette during initial frame before sprite paints
+  ctx.fillStyle = '#9aa0a6';
+  ctx.strokeStyle = '#2d241c';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(86, 98);
+  ctx.lineTo(426, 98);
+  ctx.quadraticCurveTo(468, 198, 434, 304);
+  ctx.lineTo(78, 304);
+  ctx.quadraticCurveTo(44, 198, 86, 98);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
   const tex = configureColorTexture(fallback, 8);
   return attachSpriteImage(tex, ASSET_URLS.boulderRopes, 'green', { y0: 0.36, y1: 0.87 });
 }
@@ -818,8 +849,18 @@ export function createBoulderSpriteTexture(): THREE.CanvasTexture {
 // Matching 3 braided vertical ropes cutout cropped cleanly from the upper half of the artwork
 export function createRopesSpriteTexture(): THREE.CanvasTexture {
   const fallback = document.createElement('canvas');
-  fallback.width = 256;
-  fallback.height = 148;
+  fallback.width = 512;
+  fallback.height = 295;
+  const ctx = fallback.getContext('2d')!;
+  ctx.clearRect(0, 0, 512, 295);
+  ctx.strokeStyle = '#d49d46';
+  ctx.lineWidth = 20;
+  for (const rx of [186, 256, 326]) {
+    ctx.beginPath();
+    ctx.moveTo(rx, 0);
+    ctx.lineTo(rx, 295);
+    ctx.stroke();
+  }
   const tex = configureColorTexture(fallback, 8);
   return attachSpriteImage(tex, ASSET_URLS.boulderRopes, 'green', { y0: 0.0, y1: 0.43 });
 }
@@ -827,8 +868,18 @@ export function createRopesSpriteTexture(): THREE.CanvasTexture {
 // Pure knot-free vertical braided ropes slice so upward extensions never repeat the boulder knot
 export function createStraightRopesSpriteTexture(): THREE.CanvasTexture {
   const fallback = document.createElement('canvas');
-  fallback.width = 256;
-  fallback.height = 128;
+  fallback.width = 512;
+  fallback.height = 206;
+  const ctx = fallback.getContext('2d')!;
+  ctx.clearRect(0, 0, 512, 206);
+  ctx.strokeStyle = '#d49d46';
+  ctx.lineWidth = 20;
+  for (const rx of [186, 256, 326]) {
+    ctx.beginPath();
+    ctx.moveTo(rx, 0);
+    ctx.lineTo(rx, 206);
+    ctx.stroke();
+  }
   const tex = configureColorTexture(fallback, 8);
   return attachSpriteImage(tex, ASSET_URLS.boulderRopes, 'green', { y0: 0.01, y1: 0.31 });
 }
@@ -836,32 +887,32 @@ export function createStraightRopesSpriteTexture(): THREE.CanvasTexture {
 // Illustrated wooden rescue cage with vertical metallic iron bars (transparent between bars)
 export function createWoodenCageTexture(): THREE.CanvasTexture {
   const fallback = document.createElement('canvas');
-  fallback.width = 256;
-  fallback.height = 256;
+  fallback.width = 512;
+  fallback.height = 512;
   const ctx = fallback.getContext('2d')!;
-  ctx.clearRect(0, 0, 256, 256);
+  ctx.clearRect(0, 0, 512, 512);
   // Iron vertical bars first (behind wooden top & bottom beams)
-  for (const bx of [76, 128, 180]) {
+  for (const bx of [152, 256, 360]) {
     ctx.fillStyle = '#525866';
-    ctx.fillRect(bx - 5, 36, 10, 184);
+    ctx.fillRect(bx - 10, 72, 20, 368);
     ctx.fillStyle = '#9aa3b2';
-    ctx.fillRect(bx - 2, 36, 3, 184);
+    ctx.fillRect(bx - 4, 72, 6, 368);
     ctx.strokeStyle = '#261a10';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(bx - 5, 36, 10, 184);
+    ctx.lineWidth = 4;
+    ctx.strokeRect(bx - 10, 72, 20, 368);
   }
   // Wooden frame beams
   ctx.fillStyle = '#9b6434';
-  ctx.fillRect(16, 42, 24, 172);
-  ctx.fillRect(216, 42, 24, 172);
-  ctx.fillRect(12, 16, 232, 30);
-  ctx.fillRect(12, 210, 232, 30);
+  ctx.fillRect(32, 84, 48, 344);
+  ctx.fillRect(432, 84, 48, 344);
+  ctx.fillRect(24, 32, 464, 60);
+  ctx.fillRect(24, 420, 464, 60);
   ctx.strokeStyle = '#3b210e';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(12, 16, 232, 30);
-  ctx.strokeRect(12, 210, 232, 30);
-  ctx.strokeRect(16, 46, 24, 164);
-  ctx.strokeRect(216, 46, 24, 164);
+  ctx.lineWidth = 6;
+  ctx.strokeRect(24, 32, 464, 60);
+  ctx.strokeRect(24, 420, 464, 60);
+  ctx.strokeRect(32, 92, 48, 328);
+  ctx.strokeRect(432, 92, 48, 328);
   const tex = configureColorTexture(fallback, 8);
   return attachSpriteImage(tex, ASSET_URLS.woodenCage, 'green');
 }
@@ -869,15 +920,15 @@ export function createWoodenCageTexture(): THREE.CanvasTexture {
 // Illustrated top-down carved circular tan sandstone temple pedestal under the golden scarab
 export function createStoneScarabBaseTexture(): THREE.CanvasTexture {
   const fallback = document.createElement('canvas');
-  fallback.width = 256;
-  fallback.height = 256;
+  fallback.width = 512;
+  fallback.height = 512;
   const ctx = fallback.getContext('2d')!;
   ctx.fillStyle = '#a89578';
   ctx.beginPath();
-  ctx.arc(128, 128, 114, 0, Math.PI * 2);
+  ctx.arc(256, 256, 228, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#3b2b1d';
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 12;
   ctx.stroke();
   const tex = configureColorTexture(fallback, 8);
   return attachSpriteImage(tex, ASSET_URLS.scarabBase, 'green');
