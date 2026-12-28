@@ -10,6 +10,7 @@ import {
   Home,
   Star,
   Shield,
+  Music,
 } from 'lucide-react';
 import { ZumaEngine } from './game/engine';
 import {
@@ -18,9 +19,18 @@ import {
   HudSnapshot,
   INITIAL_HUD,
   MARBLE_COLORS,
+  MusicTrack,
 } from './game/types';
 
 const DIFFICULTY_ORDER: DifficultyId[] = ['easy', 'medium', 'hard'];
+
+const MUSIC_LABELS: Record<MusicTrack, string> = {
+  chill: 'Santai',
+  intense: 'Enerjik',
+  off: 'Mati',
+};
+
+const MUSIC_ORDER: MusicTrack[] = ['chill', 'intense', 'off'];
 
 function ScarabLifeIcon({ active }: { active: boolean }) {
   return (
@@ -317,9 +327,19 @@ export default function App() {
               />
             </div>
 
-            {/* Right: Bonus Charge Gauge + Mute & Pause */}
+            {/* Right: Bonus Charge Gauge + Music Mode, Mute & Pause */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <BonusChargeGauge progress={hud.chargeProgress} />
+              <button
+                type="button"
+                onClick={() => engineRef.current?.cycleMusicTrack()}
+                className="stone-btn-jade h-9 px-2.5 rounded-full flex items-center gap-1 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                aria-label={`Musik: ${MUSIC_LABELS[hud.musicTrack]}`}
+                title="Ganti musik (Santai / Enerjik / Mati)"
+              >
+                <Music className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{MUSIC_LABELS[hud.musicTrack]}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => engineRef.current?.toggleMute()}
@@ -561,8 +581,17 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-center gap-3 text-[11px] text-sky-100/95">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 text-[11px] text-sky-100/95">
                 <span>{activeDiff.desc} · {activeDiff.scoreMul}×</span>
+                <button
+                  type="button"
+                  onClick={() => engineRef.current?.cycleMusicTrack()}
+                  className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#063685]/70 border border-sky-200/50 text-sky-50 font-semibold hover:bg-[#0844a8] transition cursor-pointer"
+                  title="Ganti musik latar"
+                >
+                  <Music className="w-3 h-3" />
+                  <span>Musik: {MUSIC_LABELS[hud.musicTrack]}</span>
+                </button>
                 {hud.highScore > 0 && (
                   <span className="flex items-center gap-1 font-bold text-yellow-300 tabular-nums">
                     <Trophy className="w-3.5 h-3.5" />
@@ -580,6 +609,26 @@ export default function App() {
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
           <div className="stone-panel rounded-2xl max-w-sm w-full p-7 text-center flex flex-col gap-5">
             <h2 className="font-display text-3xl font-bold gold-text">Permainan Dijeda</h2>
+            <div className="flex items-center justify-center gap-1.5 bg-[#2a170a]/75 border border-amber-400/35 rounded-full p-1">
+              {MUSIC_ORDER.map((track) => {
+                const active = hud.musicTrack === track;
+                return (
+                  <button
+                    key={track}
+                    type="button"
+                    onClick={() => engineRef.current?.setMusicTrack(track)}
+                    className={`flex-1 py-1 px-2 rounded-full text-xs font-semibold transition cursor-pointer flex items-center justify-center gap-1 ${
+                      active
+                        ? 'bg-gradient-to-b from-[#fef08a] to-[#f59e0b] text-[#3a1a03] shadow'
+                        : 'text-amber-100/80 hover:bg-white/10'
+                    }`}
+                  >
+                    {track === 'chill' && <Music className="w-3 h-3" />}
+                    <span>{MUSIC_LABELS[track]}</span>
+                  </button>
+                );
+              })}
+            </div>
             <div className="flex flex-col gap-2.5">
               <button
                 type="button"

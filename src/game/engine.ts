@@ -10,6 +10,7 @@ import {
   HudSnapshot,
   INITIAL_HUD,
   MARBLE_COLORS,
+  MusicTrack,
   PowerUpType,
   ScorePopup,
   TRACK_Y,
@@ -85,6 +86,7 @@ interface ActivePopup {
 
 const HIGH_SCORE_KEY = 'zuma_kuil_matahari_highscore_v1';
 const DIFFICULTY_KEY = 'zuma_kuil_matahari_difficulty_v1';
+const MUSIC_KEY = 'zuma_kuil_matahari_music_v1';
 
 // Module-level scratch objects (zero GC in frame loop)
 const _vPos = new THREE.Vector3();
@@ -247,6 +249,10 @@ export class ZumaEngine {
         this.difficulty = savedDiff;
         this.maxLives = DIFFICULTIES[savedDiff].lives;
         this.lives = this.maxLives;
+      }
+      const savedMusic = localStorage.getItem(MUSIC_KEY) as MusicTrack | null;
+      if (savedMusic === 'chill' || savedMusic === 'intense' || savedMusic === 'off') {
+        this.audio.setMusicTrack(savedMusic);
       }
     } catch {
       // ignore storage errors
@@ -752,6 +758,7 @@ export class ZumaEngine {
     this.loadLevel(0, false);
     const diffLabel = DIFFICULTIES[this.difficulty].label.toUpperCase();
     this.showBanner(`LEVEL 1 · ${diffLabel}`);
+    this.audio.setMusicPlaying(true);
     this.audio.playRollRattle();
     this.emitHud();
   }
@@ -767,6 +774,7 @@ export class ZumaEngine {
     }
     this.phase = 'PLAYING';
     this.loadLevel(nextIdx, false);
+    this.audio.setMusicPlaying(true);
     this.showBanner(`LEVEL ${nextIdx + 1} · ${this.levelDef.name.toUpperCase()}`);
     this.emitHud();
   }
@@ -775,6 +783,7 @@ export class ZumaEngine {
     this.audio.unlock();
     this.phase = 'PLAYING';
     this.loadLevel(this.stageNumber, false);
+    this.audio.setMusicPlaying(true);
     this.showBanner(`LEVEL ${this.stageNumber + 1}`);
     this.emitHud();
   }
@@ -782,10 +791,13 @@ export class ZumaEngine {
   public togglePause(): void {
     if (this.phase === 'PLAYING') {
       this.phase = 'PAUSED';
+      this.audio.setMusicPlaying(false);
       this.emitHud();
     } else if (this.phase === 'PAUSED') {
       this.phase = 'PLAYING';
       this.lastTime = performance.now();
+      this.audio.unlock();
+      this.audio.setMusicPlaying(true);
       this.emitHud();
     }
   }
@@ -793,6 +805,7 @@ export class ZumaEngine {
   public goToTitle(): void {
     this.phase = 'TITLE';
     this.mode = 'rescue';
+    this.audio.setMusicPlaying(false);
     this.loadLevel(0, true);
     this.emitHud();
   }
@@ -801,6 +814,26 @@ export class ZumaEngine {
     this.audio.unlock();
     this.audio.setMuted(!this.audio.isMuted());
     this.emitHud();
+  }
+
+  public setMusicTrack(track: MusicTrack): void {
+    this.audio.unlock();
+    this.audio.setMusicTrack(track);
+    if (this.phase === 'PLAYING' || this.phase === 'TITLE') {
+      this.audio.setMusicPlaying(track !== 'off');
+    }
+    try {
+      localStorage.setItem(MUSIC_KEY, track);
+    } catch {
+      // ignore storage errors
+    }
+    this.emitHud();
+  }
+
+  public cycleMusicTrack(): void {
+    const cur = this.audio.getMusicTrack();
+    const next: MusicTrack = cur === 'chill' ? 'intense' : cur === 'intense' ? 'off' : 'chill';
+    this.setMusicTrack(next);
   }
 
   public swapMarble(): void {
@@ -1790,6 +1823,7 @@ export class ZumaEngine {
       accuracyTimer: this.accuracyTimer,
       reverseTimer: this.reverseTimer,
       muted: this.audio.isMuted(),
+      musicTrack: this.audio.getMusicTrack(),
       bannerText: this.bannerText,
       bannerKey: this.bannerKey,
       nextColorId: this.nextColorId,
@@ -1876,6 +1910,7 @@ export class ZumaEngine {
     this.marbleMaterials.forEach((m) => m.dispose());
     Object.values(this.powerUpTextures).forEach((t) => t.dispose());
     this.pmremGenerator?.dispose();
+    this.audio.dispose();
     this.renderer?.dispose();
   }
 }

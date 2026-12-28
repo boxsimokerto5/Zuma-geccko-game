@@ -60,6 +60,8 @@ export type GamePhase =
 
 export type PowerUpType = 'none' | 'bomb' | 'reverse' | 'slow' | 'accuracy';
 
+export type MusicTrack = 'chill' | 'intense' | 'off';
+
 export interface MarbleColorDef {
   id: number;
   name: string;
@@ -197,6 +199,7 @@ export interface HudSnapshot {
   accuracyTimer: number;
   reverseTimer: number;
   muted: boolean;
+  musicTrack: MusicTrack;
   bannerText: string | null;
   bannerKey: number;
   nextColorId: number;
@@ -234,6 +237,7 @@ export const INITIAL_HUD: HudSnapshot = {
   accuracyTimer: 0,
   reverseTimer: 0,
   muted: false,
+  musicTrack: 'chill',
   bannerText: null,
   bannerKey: 0,
   nextColorId: 0,
