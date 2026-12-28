@@ -1,0 +1,732 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  Pause,
+  Play,
+  RefreshCw,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  Trophy,
+  Home,
+  Star,
+  Shield,
+} from 'lucide-react';
+import { ZumaEngine } from './game/engine';
+import {
+  DIFFICULTIES,
+  DifficultyId,
+  HudSnapshot,
+  INITIAL_HUD,
+  MARBLE_COLORS,
+} from './game/types';
+
+const DIFFICULTY_ORDER: DifficultyId[] = ['easy', 'medium', 'hard'];
+
+function ScarabLifeIcon({ active }: { active: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 28 24"
+      className={`w-6 h-5 transition-opacity duration-200 ${active ? 'opacity-100' : 'opacity-25'}`}
+      aria-hidden="true"
+    >
+      {/* Sweeping red/gold wings */}
+      <path
+        d="M14 12 L3 6 Q2 13 9 16 Z"
+        fill={active ? '#e01616' : '#57534e'}
+        stroke="#4a2808"
+        strokeWidth="1.2"
+      />
+      <path
+        d="M14 12 L25 6 Q26 13 19 16 Z"
+        fill={active ? '#e01616' : '#57534e'}
+        stroke="#4a2808"
+        strokeWidth="1.2"
+      />
+      {/* Golden scarab body */}
+      <ellipse
+        cx="14"
+        cy="13"
+        rx="5.2"
+        ry="7.4"
+        fill={active ? '#f7b91c' : '#78716c'}
+        stroke="#4a2808"
+        strokeWidth="1.4"
+      />
+      {/* Turquoise jewel crest */}
+      <circle
+        cx="14"
+        cy="11.5"
+        r="2.4"
+        fill={active ? '#0ca69c' : '#44403c'}
+        stroke="#fef08a"
+        strokeWidth="0.9"
+      />
+    </svg>
+  );
+}
+
+function ZumaTitleEmblem() {
+  return (
+    <div className="flex flex-col items-center gap-1 select-none">
+      <svg
+        viewBox="0 0 140 78"
+        className="w-32 h-18 sm:w-36 sm:h-20 drop-shadow-[0_6px_14px_rgba(12,32,12,0.7)]"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="scarabGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#fef08a" />
+            <stop offset="55%" stopColor="#f5b301" />
+            <stop offset="100%" stopColor="#b46910" />
+          </linearGradient>
+          <linearGradient id="wingRed" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#ff4d3d" />
+            <stop offset="100%" stopColor="#b80f0f" />
+          </linearGradient>
+        </defs>
+        {/* Left & Right ornate scarab wings */}
+        <path
+          d="M66 42 L14 20 Q12 42 42 54 L64 50 Z"
+          fill="url(#wingRed)"
+          stroke="url(#scarabGold)"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M74 42 L126 20 Q128 42 98 54 L76 50 Z"
+          fill="url(#wingRed)"
+          stroke="url(#scarabGold)"
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        <path d="M58 46 L24 32 M56 50 L30 43 M82 46 L116 32 M84 50 L110 43" stroke="#fef08a" strokeWidth="2.2" strokeLinecap="round" />
+        {/* Lower turquoise tail fans */}
+        <path d="M62 54 L46 66 L58 64 Z" fill="#0ca69c" stroke="url(#scarabGold)" strokeWidth="2" />
+        <path d="M78 54 L94 66 L82 64 Z" fill="#0ca69c" stroke="url(#scarabGold)" strokeWidth="2" />
+        {/* Glowing held sun orb */}
+        <circle cx="70" cy="17" r="9.5" fill="#e01616" stroke="#fef08a" strokeWidth="2.5" />
+        <circle cx="67" cy="14" r="3" fill="#ff9d94" opacity="0.85" />
+        {/* Golden scarab shell */}
+        <ellipse cx="70" cy="46" rx="16" ry="20" fill="url(#scarabGold)" stroke="#5c3106" strokeWidth="2.8" />
+        <line x1="70" y1="31" x2="70" y2="65" stroke="#854806" strokeWidth="2.2" />
+        <circle cx="70" cy="44" r="7" fill="#0ca69c" stroke="#fef08a" strokeWidth="2" />
+      </svg>
+      <h1 className="font-display text-5xl sm:text-7xl [@media(max-height:500px)]:text-4xl font-black tracking-[0.14em] gold-text leading-none">
+        ZUMA
+      </h1>
+      <p className="font-display text-xs sm:text-base tracking-[0.28em] text-amber-100 uppercase drop-shadow-[0_2px_6px_rgba(12,28,12,0.95)]">
+        Penyelamatan Kumbang
+      </p>
+    </div>
+  );
+}
+
+function StarProgressBar({
+  progress,
+  starsEarned,
+  isZuma,
+}: {
+  progress: number;
+  starsEarned: number;
+  isZuma: boolean;
+}) {
+  return (
+    <div className="relative flex-1 min-w-[100px] max-w-[220px] pt-1">
+      <div className="wood-pill-bar relative h-4 w-full rounded-full overflow-hidden">
+        <div
+          className="h-full transition-transform duration-150 ease-out origin-left rounded-full"
+          style={{
+            transform: `scaleX(${Math.max(0.02, progress)})`,
+            background: isZuma
+              ? 'linear-gradient(90deg, #facc15, #fef08a, #f59e0b)'
+              : 'linear-gradient(90deg, #d97706, #facc15)',
+          }}
+        />
+        {/* Star threshold dividers */}
+        <span className="absolute top-0 bottom-0 left-[33%] w-0.5 bg-[#2a170a]/75" />
+        <span className="absolute top-0 bottom-0 left-[66%] w-0.5 bg-[#2a170a]/75" />
+      </div>
+      {/* 3 milestone stars mounted cleanly on top of bar */}
+      {[
+        { pos: '33%', idx: 1 },
+        { pos: '66%', idx: 2 },
+        { pos: '95%', idx: 3 },
+      ].map(({ pos, idx }) => {
+        const lit = starsEarned >= idx;
+        return (
+          <Star
+            key={idx}
+            className={`absolute -top-0.5 -translate-x-1/2 w-5 h-5 transition-transform duration-200 drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)] ${
+              lit ? 'text-yellow-300 fill-yellow-400 scale-110' : 'text-[#8c6438] fill-[#472d18]'
+            }`}
+            style={{ left: pos }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function BonusChargeGauge({ progress }: { progress: number }) {
+  return (
+    <div
+      className="hidden sm:flex items-center gap-2 shrink-0"
+      title="Muatan Bonus Emas"
+    >
+      <div className="wood-pill-bar relative h-4 w-24 md:w-28 rounded-full overflow-hidden">
+        <div
+          className="h-full transition-transform duration-150 ease-out origin-left rounded-full"
+          style={{
+            transform: `scaleX(${Math.max(0.02, progress)})`,
+            background: 'linear-gradient(90deg, #f97316, #facc15, #fef08a)',
+          }}
+        />
+      </div>
+      <div className="relative w-7 h-6 flex items-center justify-center shrink-0" aria-hidden="true">
+        <span className="absolute left-0 top-0.5 w-3.5 h-3.5 rounded-full bg-[#0b63e5] border border-amber-200/80 shadow" />
+        <span className="absolute right-0 top-0.5 w-3.5 h-3.5 rounded-full bg-[#f5b301] border border-amber-100/80 shadow" />
+        <span className="absolute bottom-0 left-1.5 w-3.5 h-3.5 rounded-full bg-[#e01616] border border-amber-200/80 shadow" />
+      </div>
+    </div>
+  );
+}
+
+export default function App() {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+  const engineRef = useRef<ZumaEngine | null>(null);
+  const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
+
+  useEffect(() => {
+    const el = mountRef.current;
+    if (!el) return;
+    const engine = new ZumaEngine(el, (snapshot) => {
+      setHud(snapshot);
+    });
+    engineRef.current = engine;
+    return () => {
+      engine.dispose();
+      engineRef.current = null;
+    };
+  }, []);
+
+  const currentColor = MARBLE_COLORS[hud.currentColorId] ?? MARBLE_COLORS[0];
+  const nextColor = MARBLE_COLORS[hud.nextColorId] ?? MARBLE_COLORS[1];
+  const activeDiff = DIFFICULTIES[hud.difficulty] ?? DIFFICULTIES.medium;
+
+  const modeLabel =
+    hud.mode === 'rescue'
+      ? 'Penyelamatan'
+      : hud.mode === 'gauntlet'
+        ? 'Tantangan'
+        : 'Klasik';
+
+  return (
+    <div className="relative w-screen h-screen overflow-hidden bg-[#1f5220] select-none">
+      {/* Isolated WebGL canvas container */}
+      <div
+        ref={mountRef}
+        className="w-full h-full cursor-crosshair"
+        aria-label="Area permainan Zuma Penyelamatan Kumbang"
+      />
+
+      {/* WebGL Error Fallback */}
+      {hud.webglError && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-[#1f5220] p-6">
+          <div className="stone-panel rounded-xl max-w-md w-full p-8 text-center">
+            <h2 className="font-display text-2xl font-bold text-amber-200 mb-3">
+              WebGL Diperlukan
+            </h2>
+            <p className="text-amber-100/85 text-sm leading-relaxed">
+              {hud.webglError}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Projected 3D floating score popups */}
+      {hud.phase === 'PLAYING' && (
+        <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
+          {hud.popups.map((p) => (
+            <div
+              key={p.id}
+              className="popup-float absolute flex flex-col items-center whitespace-nowrap"
+              style={{ left: `${p.x}px`, top: `${p.y}px` }}
+            >
+              <span
+                className="font-display text-xl font-black drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] tabular-nums"
+                style={{ color: p.color }}
+              >
+                {p.text}
+              </span>
+              {p.subText && (
+                <span className="font-display text-xs font-bold tracking-wider text-amber-100 drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]">
+                  {p.subText}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Center transient banner (LEVEL START / ZUMA! / TALI PUTUS! / SELAMAT!) */}
+      {hud.bannerText && hud.phase === 'PLAYING' && (
+        <div
+          key={hud.bannerKey}
+          className="pointer-events-none fixed inset-x-0 top-[22%] z-20 flex justify-center"
+        >
+          <div className="banner-zoom font-display text-3xl sm:text-5xl font-black tracking-[0.14em] gold-text px-6 py-2 text-center">
+            {hud.bannerText}
+          </div>
+        </div>
+      )}
+
+      {/* Playing HUD: sleek floating carved wood-and-gold controls over full-screen canvas */}
+      {hud.phase !== 'TITLE' && (
+        <header className="pointer-events-none fixed inset-x-0 top-2 z-30 flex flex-col items-center px-2.5 sm:px-4">
+          <div className="pointer-events-auto w-full flex items-center justify-between gap-2 sm:gap-3">
+            {/* Left: Score + Scarab Lives pill */}
+            <div className="wood-pill-bar px-2.5 sm:px-3.5 h-10 rounded-full flex items-center gap-2 sm:gap-3 shrink-0 shadow-lg">
+              <span className="font-display text-base sm:text-lg font-black text-amber-200 tabular-nums leading-none">
+                {hud.score.toLocaleString('id-ID')}
+              </span>
+              <div className="hidden sm:flex items-center gap-0.5" title={`Nyawa: ${hud.lives}`}>
+                {Array.from({ length: hud.maxLives }).map((_, i) => (
+                  <ScarabLifeIcon key={i} active={i < hud.lives} />
+                ))}
+              </div>
+              <div className="hidden lg:flex items-baseline gap-1.5 text-amber-100/90 whitespace-nowrap pl-1 border-l border-amber-400/30">
+                <span className="text-[11px] uppercase tracking-wider text-amber-300/85">
+                  {modeLabel}
+                </span>
+                <span className="font-display font-bold text-sm tabular-nums text-amber-100">
+                  {hud.levelNumber}
+                </span>
+                <span className="text-amber-300/45">·</span>
+                <span className="text-[11px] text-yellow-300 font-semibold">
+                  {activeDiff.label}
+                </span>
+              </div>
+            </div>
+
+            {/* Center: 3-Star Milestone Progress Bar */}
+            <div className="flex items-center justify-center flex-1 px-1 sm:px-2 max-w-[230px]">
+              <StarProgressBar
+                progress={hud.progress}
+                starsEarned={hud.starsEarned}
+                isZuma={hud.isZuma}
+              />
+            </div>
+
+            {/* Right: Bonus Charge Gauge + Mute & Pause */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <BonusChargeGauge progress={hud.chargeProgress} />
+              <button
+                type="button"
+                onClick={() => engineRef.current?.toggleMute()}
+                className="stone-btn-jade h-9 w-9 rounded-full flex items-center justify-center cursor-pointer"
+                aria-label={hud.muted ? 'Nyalakan suara' : 'Matikan suara'}
+                title={hud.muted ? 'Nyalakan suara (M)' : 'Matikan suara (M)'}
+              >
+                {hud.muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => engineRef.current?.togglePause()}
+                className="stone-btn-jade h-9 px-2.5 sm:px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                aria-label={hud.phase === 'PAUSED' ? 'Lanjutkan' : 'Jeda'}
+              >
+                {hud.phase === 'PAUSED' ? (
+                  <>
+                    <Play className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Lanjut</span>
+                  </>
+                ) : (
+                  <>
+                    <Pause className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">Jeda</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Active power-up timers ribbon */}
+          {(hud.slowTimer > 0 || hud.reverseTimer > 0 || hud.accuracyTimer > 0) && (
+            <div className="mt-2 flex items-center gap-3 px-3.5 py-1 rounded-full bg-[#3b2412]/92 border border-amber-400/60 text-xs font-semibold tracking-wide shadow-md">
+              {hud.slowTimer > 0 && (
+                <span className="text-cyan-200 tabular-nums">
+                  Lambat {hud.slowTimer.toFixed(1)}d
+                </span>
+              )}
+              {hud.reverseTimer > 0 && (
+                <span className="text-purple-200 tabular-nums">
+                  Mundur {hud.reverseTimer.toFixed(1)}d
+                </span>
+              )}
+              {hud.accuracyTimer > 0 && (
+                <span className="text-yellow-300 tabular-nums">
+                  Bidik {hud.accuracyTimer.toFixed(1)}d
+                </span>
+              )}
+            </div>
+          )}
+        </header>
+      )}
+
+      {/* Minimal Bottom-Right Marble Swap Control (Playing only) */}
+      {hud.phase === 'PLAYING' && (
+        <div className="fixed bottom-4 right-4 z-20 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => engineRef.current?.swapMarble()}
+            disabled={!hud.canSwap}
+            className="stone-panel px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-semibold text-amber-100 hover:brightness-110 active:scale-95 transition cursor-pointer disabled:opacity-60"
+            title="Tukar bola (Spasi / Klik Kanan)"
+          >
+            <div className="flex items-center -space-x-1.5">
+              <span
+                className="w-5 h-5 rounded-full border border-white/75 shadow-inner"
+                style={{ background: currentColor.hex }}
+              />
+              <span
+                className="w-4 h-4 rounded-full border border-white/65 shadow-inner"
+                style={{ background: nextColor.hex }}
+              />
+            </div>
+            <RefreshCw className="w-3.5 h-3.5 text-amber-300" />
+            <span className="whitespace-nowrap">Tukar</span>
+          </button>
+        </div>
+      )}
+
+      {/* Title Screen Overlay over Live Sunlit 3D Rescue Meadow */}
+      {hud.phase === 'TITLE' && !hud.webglError && (
+        <div className="fixed inset-0 z-30 flex flex-col items-center justify-between pt-4 sm:pt-6 [@media(max-height:500px)]:pt-2 pointer-events-none">
+          <div className="px-4 [@media(max-height:500px)]:scale-85">
+            <ZumaTitleEmblem />
+          </div>
+
+          {/* Sweeping casual sky-blue & white floral curved bottom banner arch */}
+          <div className="pointer-events-auto relative w-full flex flex-col items-center justify-end pt-8 sm:pt-12 pb-3 sm:pb-5 px-4 [@media(max-height:500px)]:pt-6 [@media(max-height:500px)]:pb-2">
+            {/* Curved white-rimmed royal-blue dome SVG */}
+            <svg
+              viewBox="0 0 1200 280"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-full drop-shadow-[0_-6px_18px_rgba(8,32,12,0.48)]"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="bannerBlueGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#3bb9ff" />
+                  <stop offset="52%" stopColor="#1480f5" />
+                  <stop offset="100%" stopColor="#0850bd" />
+                </linearGradient>
+              </defs>
+              {/* Thick glossy white curved arch rim */}
+              <path
+                d="M0,120 Q600,-24 1200,120 L1200,280 L0,280 Z"
+                fill="#ffffff"
+              />
+              {/* Inner bright blue arch body */}
+              <path
+                d="M0,136 Q600,-4 1200,136 L1200,280 L0,280 Z"
+                fill="url(#bannerBlueGrad)"
+              />
+            </svg>
+
+            {/* Left corner lush green leaves & bright yellow flowers */}
+            <svg
+              viewBox="0 0 180 150"
+              className="pointer-events-none hidden sm:block absolute left-0 bottom-0 w-32 md:w-44 h-auto"
+              aria-hidden="true"
+            >
+              <path d="M-10,150 Q15,45 78,28 Q56,88 30,150 Z" fill="#2d9e36" stroke="#14541c" strokeWidth="3" />
+              <path d="M18,150 Q55,70 118,58 Q88,108 58,150 Z" fill="#52c938" stroke="#1b631e" strokeWidth="3" />
+              <path d="M62,150 Q92,98 148,106 Q116,130 96,150 Z" fill="#7be042" stroke="#22701d" strokeWidth="2.5" />
+              {/* Sunny yellow 5-petal flowers */}
+              {[
+                [46, 86, 1.05],
+                [88, 114, 0.85],
+                [26, 124, 0.9],
+              ].map(([fx, fy, sc], i) => (
+                <g key={i} transform={`translate(${fx},${fy}) scale(${sc})`}>
+                  {[0, 72, 144, 216, 288].map((deg) => (
+                    <ellipse
+                      key={deg}
+                      cx="0"
+                      cy="-13"
+                      rx="8"
+                      ry="13"
+                      fill="#ffe02b"
+                      stroke="#cc8800"
+                      strokeWidth="1.5"
+                      transform={`rotate(${deg})`}
+                    />
+                  ))}
+                  <circle cx="0" cy="0" r="7" fill="#f59e0b" />
+                </g>
+              ))}
+            </svg>
+
+            {/* Right corner mirrored lush green leaves & bright yellow flowers */}
+            <svg
+              viewBox="0 0 180 150"
+              className="pointer-events-none hidden sm:block absolute right-0 bottom-0 w-32 md:w-44 h-auto -scale-x-100"
+              aria-hidden="true"
+            >
+              <path d="M-10,150 Q15,45 78,28 Q56,88 30,150 Z" fill="#2d9e36" stroke="#14541c" strokeWidth="3" />
+              <path d="M18,150 Q55,70 118,58 Q88,108 58,150 Z" fill="#52c938" stroke="#1b631e" strokeWidth="3" />
+              <path d="M62,150 Q92,98 148,106 Q116,130 96,150 Z" fill="#7be042" stroke="#22701d" strokeWidth="2.5" />
+              {[
+                [46, 86, 1.05],
+                [88, 114, 0.85],
+                [26, 124, 0.9],
+              ].map(([fx, fy, sc], i) => (
+                <g key={i} transform={`translate(${fx},${fy}) scale(${sc})`}>
+                  {[0, 72, 144, 216, 288].map((deg) => (
+                    <ellipse
+                      key={deg}
+                      cx="0"
+                      cy="-13"
+                      rx="8"
+                      ry="13"
+                      fill="#ffe02b"
+                      stroke="#cc8800"
+                      strokeWidth="1.5"
+                      transform={`rotate(${deg})`}
+                    />
+                  ))}
+                  <circle cx="0" cy="0" r="7" fill="#f59e0b" />
+                </g>
+              ))}
+            </svg>
+
+            {/* Centered casual banner content */}
+            <div className="relative z-10 flex flex-col items-center gap-2 [@media(max-height:500px)]:gap-1.5 max-w-xl w-full">
+              <div className="font-display casual-gold-title text-2xl sm:text-3xl [@media(max-height:500px)]:text-xl font-black tracking-wide leading-tight text-center">
+                MODE PENYELAMATAN!
+              </div>
+
+              {/* Difficulty Selector: Mudah / Sedang / Berat */}
+              <div
+                className="bg-[#063685]/75 border border-sky-200/70 rounded-full p-1 flex items-center gap-1 shadow-inner"
+                role="radiogroup"
+                aria-label="Pilih tingkat kesulitan"
+              >
+                {DIFFICULTY_ORDER.map((id) => {
+                  const cfg = DIFFICULTIES[id];
+                  const selected = hud.difficulty === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => engineRef.current?.setDifficulty(id)}
+                      className={`px-3.5 sm:px-4 py-1 rounded-full text-xs sm:text-sm font-bold transition-all duration-150 whitespace-nowrap cursor-pointer ${
+                        selected
+                          ? 'bg-gradient-to-b from-[#fef08a] to-[#f59e0b] text-[#3a1a03] shadow'
+                          : 'text-sky-50 hover:bg-white/15'
+                      }`}
+                    >
+                      {cfg.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Primary & Secondary Mode Buttons */}
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => engineRef.current?.startGame('rescue')}
+                  className="stone-btn-primary font-display text-sm sm:text-base font-black tracking-wider px-6 py-2 rounded-full flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                >
+                  <Shield className="w-4 h-4 fill-current" />
+                  <span>Main Sekarang</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => engineRef.current?.startGame('arcade')}
+                  className="stone-btn-jade font-display text-xs sm:text-sm font-bold tracking-wider px-4 py-2 rounded-full whitespace-nowrap cursor-pointer"
+                >
+                  Klasik
+                </button>
+                <button
+                  type="button"
+                  onClick={() => engineRef.current?.startGame('gauntlet')}
+                  className="stone-btn-jade font-display text-xs sm:text-sm font-bold tracking-wider px-4 py-2 rounded-full whitespace-nowrap cursor-pointer"
+                >
+                  Tantangan
+                </button>
+              </div>
+
+              <div className="flex items-center justify-center gap-3 text-[11px] text-sky-100/95">
+                <span>{activeDiff.desc} · {activeDiff.scoreMul}×</span>
+                {hud.highScore > 0 && (
+                  <span className="flex items-center gap-1 font-bold text-yellow-300 tabular-nums">
+                    <Trophy className="w-3.5 h-3.5" />
+                    {hud.highScore.toLocaleString('id-ID')}
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pause Modal */}
+      {hud.phase === 'PAUSED' && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4">
+          <div className="stone-panel rounded-2xl max-w-sm w-full p-7 text-center flex flex-col gap-5">
+            <h2 className="font-display text-3xl font-bold gold-text">Permainan Dijeda</h2>
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => engineRef.current?.togglePause()}
+                className="stone-btn-primary font-display font-bold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Lanjutkan</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => engineRef.current?.retryLevel()}
+                className="stone-btn-jade font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>Ulangi Level</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => engineRef.current?.goToTitle()}
+                className="stone-btn-jade font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Home className="w-4 h-4" />
+                <span>Menu Utama</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Level Clear Modal */}
+      {hud.phase === 'LEVEL_CLEAR' && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 p-4">
+          <div className="stone-panel rounded-2xl max-w-md w-full p-7 text-center flex flex-col gap-5">
+            <div>
+              <p className="text-xs uppercase tracking-[0.26em] text-amber-200/90 mb-1">
+                {modeLabel} · Level {hud.levelNumber} Selesai
+              </p>
+              <h2 className="font-display text-3xl font-black gold-text">
+                {hud.levelName}
+              </h2>
+              <div className="flex items-center justify-center gap-2 mt-3">
+                {[1, 2, 3].map((idx) => (
+                  <Star
+                    key={idx}
+                    className={`w-8 h-8 drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] ${
+                      hud.starsEarned >= idx
+                        ? 'text-yellow-300 fill-yellow-400'
+                        : 'text-[#8c6438] fill-[#472d18]'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 py-3 border-y border-amber-400/35">
+              <div>
+                <div className="text-[11px] text-amber-100/80">Bonus Emas</div>
+                <div className="font-display text-lg font-bold text-yellow-300 tabular-nums">
+                  +{hud.levelBonus.toLocaleString('id-ID')}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-amber-100/80">Kombo Maks</div>
+                <div className="font-display text-lg font-bold text-amber-100 tabular-nums">
+                  x{Math.max(1, hud.bestCombo)}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-amber-100/80">Koin Emas</div>
+                <div className="font-display text-lg font-bold text-yellow-300 tabular-nums">
+                  {hud.coinsHit}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => engineRef.current?.nextLevel()}
+                className="stone-btn-primary font-display text-base font-bold py-3 rounded-xl cursor-pointer"
+              >
+                Level Berikutnya
+              </button>
+              <button
+                type="button"
+                onClick={() => engineRef.current?.goToTitle()}
+                className="stone-btn-jade text-sm font-semibold py-2.5 rounded-xl cursor-pointer"
+              >
+                Menu Utama
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Victory / Game Over Modal */}
+      {(hud.phase === 'VICTORY' || hud.phase === 'GAME_OVER') && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/60 p-4">
+          <div className="stone-panel rounded-2xl max-w-md w-full p-7 text-center flex flex-col gap-5">
+            <div>
+              <p className="text-xs uppercase tracking-[0.26em] text-amber-200/90 mb-1">
+                {hud.phase === 'VICTORY'
+                  ? `Semua Level ${modeLabel} Selesai · ${activeDiff.label}`
+                  : `${modeLabel} · Level ${hud.levelNumber} · ${activeDiff.label}`}
+              </p>
+              <h2 className="font-display text-4xl font-black gold-text">
+                {hud.phase === 'VICTORY' ? 'Kemenangan!' : 'Permainan Selesai'}
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 py-3 border-y border-amber-400/35">
+              <div>
+                <div className="text-[11px] text-amber-100/80">Skor Akhir</div>
+                <div className="font-display text-2xl font-bold text-amber-100 tabular-nums">
+                  {hud.score.toLocaleString('id-ID')}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] text-amber-100/80">Skor Terbaik</div>
+                <div className="font-display text-2xl font-bold text-yellow-300 tabular-nums">
+                  {hud.highScore.toLocaleString('id-ID')}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              <button
+                type="button"
+                onClick={() => engineRef.current?.startGame(hud.mode)}
+                className="stone-btn-primary font-display text-base font-bold py-3 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <RotateCcw className="w-4 h-4" />
+                <span>Main Lagi</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => engineRef.current?.goToTitle()}
+                className="stone-btn-jade text-sm font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Home className="w-4 h-4" />
+                <span>Menu Utama</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
