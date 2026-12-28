@@ -176,20 +176,20 @@ function StarProgressBar({
   isZuma: boolean;
 }) {
   return (
-    <div className="relative flex-1 min-w-[100px] max-w-[220px] pt-1">
-      <div className="wood-pill-bar relative h-4 w-full rounded-full overflow-hidden">
+    <div className="relative flex-1 min-w-[96px] max-w-[230px] pt-1">
+      <div className="wood-pill-bar relative h-4 sm:h-4.5 w-full rounded-full overflow-hidden">
         <div
           className="h-full transition-transform duration-150 ease-out origin-left rounded-full"
           style={{
             transform: `scaleX(${Math.max(0.02, progress)})`,
             background: isZuma
-              ? 'linear-gradient(90deg, #facc15, #fef08a, #f59e0b)'
-              : 'linear-gradient(90deg, #d97706, #facc15)',
+              ? 'linear-gradient(90deg, #fb923c, #facc15, #fef08a)'
+              : 'linear-gradient(90deg, #f97316, #fbbf24, #fde047)',
           }}
         />
         {/* Star threshold dividers */}
-        <span className="absolute top-0 bottom-0 left-[33%] w-0.5 bg-[#2a170a]/75" />
-        <span className="absolute top-0 bottom-0 left-[66%] w-0.5 bg-[#2a170a]/75" />
+        <span className="absolute top-0 bottom-0 left-[33%] w-0.5 bg-[#2a170a]/65" />
+        <span className="absolute top-0 bottom-0 left-[66%] w-0.5 bg-[#2a170a]/65" />
       </div>
       {/* 3 milestone stars mounted cleanly on top of bar */}
       {[
@@ -201,9 +201,10 @@ function StarProgressBar({
         return (
           <Star
             key={idx}
-            className={`absolute -top-0.5 -translate-x-1/2 w-5 h-5 transition-transform duration-200 drop-shadow-[0_2px_3px_rgba(0,0,0,0.65)] ${
-              lit ? 'text-yellow-300 fill-yellow-400 scale-110' : 'text-[#8c6438] fill-[#472d18]'
+            className={`absolute -top-0.5 -translate-x-1/2 w-5 h-5 sm:w-5.5 sm:h-5.5 transition-transform duration-200 drop-shadow-[0_2px_2px_rgba(38,18,6,0.75)] ${
+              lit ? 'text-[#5b2d07] fill-[#ffd93d] scale-115' : 'text-[#3f2009] fill-[#8f5b2c]'
             }`}
+            strokeWidth={2.2}
             style={{ left: pos }}
           />
         );
@@ -325,36 +326,42 @@ export default function App() {
         </div>
       )}
 
-      {/* Playing HUD: sleek floating carved wood-and-gold controls over full-screen canvas */}
+      {/* Playing HUD: warm carved wood-and-gold plank bar along top edge matching mockup */}
       {hud.phase !== 'TITLE' && (
-        <header className="pointer-events-none fixed inset-x-0 top-2 z-30 flex flex-col items-center px-2.5 sm:px-4">
-          <div className="pointer-events-auto w-full flex items-center justify-between gap-2 sm:gap-3">
-            {/* Left: Score + Scarab Lives pill */}
-            <div className="wood-pill-bar px-2.5 sm:px-3.5 h-10 rounded-full flex items-center gap-2 sm:gap-3 shrink-0 shadow-lg">
-              <span className="font-display text-base sm:text-lg font-black text-amber-200 tabular-nums leading-none">
-                {hud.score.toLocaleString('id-ID')}
-              </span>
+        <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col items-center">
+          <div className="pointer-events-auto wood-top-banner relative w-full flex items-center justify-between gap-2 sm:gap-3 px-2.5 sm:px-5 py-2 sm:py-2.5">
+            {/* Corner iron/gold rivets */}
+            <span className="hidden sm:block absolute left-1.5 bottom-1.5 w-2 h-2 rounded-full bg-[#e6b85c] border border-[#3f220c]" />
+            <span className="hidden sm:block absolute right-1.5 bottom-1.5 w-2 h-2 rounded-full bg-[#e6b85c] border border-[#3f220c]" />
+
+            {/* Left: Ornate Golden-Rimmed Score Plaque + Scarab Lives */}
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              <div className="score-scroll-plaque relative px-3 sm:px-4 h-9 sm:h-10 rounded-xl flex items-center gap-1.5">
+                <span className="font-display text-base sm:text-lg font-black text-[#fff3cf] drop-shadow-[0_2px_2px_rgba(0,0,0,0.65)] tabular-nums leading-none">
+                  {hud.score.toLocaleString('id-ID')}
+                </span>
+              </div>
               <div className="hidden sm:flex items-center gap-0.5" title={`Nyawa: ${hud.lives}`}>
                 {Array.from({ length: hud.maxLives }).map((_, i) => (
                   <ScarabLifeIcon key={i} active={i < hud.lives} />
                 ))}
               </div>
-              <div className="hidden lg:flex items-baseline gap-1.5 text-amber-100/90 whitespace-nowrap pl-1 border-l border-amber-400/30">
-                <span className="text-[11px] uppercase tracking-wider text-amber-300/85">
+              <div className="hidden lg:flex items-baseline gap-1.5 text-amber-100/95 whitespace-nowrap pl-1.5 border-l border-amber-200/35">
+                <span className="text-[11px] uppercase tracking-wider text-amber-200">
                   {modeLabel}
                 </span>
-                <span className="font-display font-bold text-sm tabular-nums text-amber-100">
+                <span className="font-display font-bold text-sm tabular-nums text-white">
                   {hud.levelNumber}
                 </span>
-                <span className="text-amber-300/45">·</span>
-                <span className="text-[11px] text-yellow-300 font-semibold">
+                <span className="text-amber-200/50">·</span>
+                <span className="text-[11px] text-yellow-200 font-semibold">
                   {activeDiff.label}
                 </span>
               </div>
             </div>
 
             {/* Center: 3-Star Milestone Progress Bar */}
-            <div className="flex items-center justify-center flex-1 px-1 sm:px-2 max-w-[230px]">
+            <div className="flex items-center justify-center flex-1 px-1 sm:px-2 max-w-[240px]">
               <StarProgressBar
                 progress={hud.progress}
                 starsEarned={hud.starsEarned}
@@ -362,44 +369,44 @@ export default function App() {
               />
             </div>
 
-            {/* Right: Bonus Charge Gauge + Music Mode, Mute & Pause */}
+            {/* Right: Bonus Charge Gauge + Round Embossed Wood-Gold Buttons */}
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <BonusChargeGauge progress={hud.chargeProgress} />
               <button
                 type="button"
                 onClick={() => engineRef.current?.cycleMusicTrack()}
-                className="stone-btn-jade h-8 sm:h-9 px-2 sm:px-2.5 rounded-full flex items-center gap-1 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                className={`wood-circle-btn h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center cursor-pointer ${
+                  hud.musicTrack === 'off' ? 'opacity-65' : ''
+                }`}
                 aria-label={`Musik: ${MUSIC_LABELS[hud.musicTrack]}`}
-                title="Ganti musik (Santai / Enerjik / Mati)"
+                title={`Musik: ${MUSIC_LABELS[hud.musicTrack]} (klik untuk ganti)`}
               >
-                <Music className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{MUSIC_LABELS[hud.musicTrack]}</span>
+                <Music className="w-4 h-4 sm:w-4.5 sm:h-4.5 drop-shadow" />
               </button>
               <button
                 type="button"
                 onClick={() => engineRef.current?.toggleMute()}
-                className="stone-btn-jade h-8 w-8 sm:h-9 sm:w-9 rounded-full flex items-center justify-center cursor-pointer"
+                className="wood-circle-btn h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center cursor-pointer"
                 aria-label={hud.muted ? 'Nyalakan suara' : 'Matikan suara'}
                 title={hud.muted ? 'Nyalakan suara (M)' : 'Matikan suara (M)'}
               >
-                {hud.muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                {hud.muted ? (
+                  <VolumeX className="w-4 h-4 sm:w-4.5 sm:h-4.5 drop-shadow" />
+                ) : (
+                  <Volume2 className="w-4 h-4 sm:w-4.5 sm:h-4.5 drop-shadow" />
+                )}
               </button>
               <button
                 type="button"
                 onClick={() => engineRef.current?.togglePause()}
-                className="stone-btn-jade h-8 sm:h-9 px-2 sm:px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                className="wood-circle-btn h-9 w-9 sm:h-10 sm:w-10 rounded-full flex items-center justify-center cursor-pointer"
                 aria-label={hud.phase === 'PAUSED' ? 'Lanjutkan' : 'Jeda'}
+                title={hud.phase === 'PAUSED' ? 'Lanjutkan' : 'Jeda'}
               >
                 {hud.phase === 'PAUSED' ? (
-                  <>
-                    <Play className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Lanjut</span>
-                  </>
+                  <Play className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current drop-shadow" />
                 ) : (
-                  <>
-                    <Pause className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">Jeda</span>
-                  </>
+                  <Pause className="w-4 h-4 sm:w-4.5 sm:h-4.5 fill-current drop-shadow" />
                 )}
               </button>
             </div>
@@ -428,28 +435,55 @@ export default function App() {
         </header>
       )}
 
-      {/* Minimal Bottom-Right Marble Swap Control (Playing only) */}
+      {/* Bottom-Right Leafy Floral Carved Wood Marble Swap Button (Playing only) */}
       {hud.phase === 'PLAYING' && (
-        <div className="fixed bottom-4 right-4 z-20 flex items-center gap-2">
+        <div className="fixed bottom-3 right-3 sm:bottom-4 sm:right-4 z-20 flex items-center">
+          {/* Decorative jungle vine, leaves & sunny yellow 5-petal flower hugging left edge of Swap button */}
+          <svg
+            viewBox="0 0 110 70"
+            className="pointer-events-none absolute -left-8 -bottom-1.5 w-20 h-14 drop-shadow-[0_2px_4px_rgba(8,26,8,0.55)]"
+            aria-hidden="true"
+          >
+            <path d="M98,56 Q62,64 26,48 Q8,40 4,58" fill="none" stroke="#6b4423" strokeWidth="4.5" strokeLinecap="round" />
+            <path d="M36,46 Q18,24 4,28 Q16,44 36,46 Z" fill="#46b82e" stroke="#1e5413" strokeWidth="2.2" />
+            <path d="M52,54 Q40,34 62,28 Q64,46 52,54 Z" fill="#63d13b" stroke="#226315" strokeWidth="2.2" />
+            <g transform="translate(26,40)">
+              {[0, 72, 144, 216, 288].map((deg) => (
+                <ellipse
+                  key={deg}
+                  cx="0"
+                  cy="-9"
+                  rx="5.5"
+                  ry="9.5"
+                  fill="#ffe02b"
+                  stroke="#a86e00"
+                  strokeWidth="1.4"
+                  transform={`rotate(${deg})`}
+                />
+              ))}
+              <circle cx="0" cy="0" r="4.8" fill="#ea8a00" />
+            </g>
+          </svg>
+
           <button
             type="button"
             onClick={() => engineRef.current?.swapMarble()}
             disabled={!hud.canSwap}
-            className="stone-panel px-3 py-2 rounded-xl flex items-center gap-2.5 text-xs font-semibold text-amber-100 hover:brightness-110 active:scale-95 transition cursor-pointer disabled:opacity-60"
+            className="wood-swap-pill relative z-10 px-3.5 sm:px-4 h-11 sm:h-12 rounded-full flex items-center gap-2.5 text-sm font-bold cursor-pointer disabled:opacity-60"
             title="Tukar bola (Spasi / Klik Kanan)"
           >
             <div className="flex items-center -space-x-1.5">
               <span
-                className="w-5 h-5 rounded-full border border-white/75 shadow-inner"
+                className="w-6 h-6 rounded-full border-2 border-[#fff3cf]/90 shadow-[inset_-2px_-2px_4px_rgba(0,0,0,0.35),inset_2px_2px_3px_rgba(255,255,255,0.45)]"
                 style={{ background: currentColor.hex }}
               />
               <span
-                className="w-4 h-4 rounded-full border border-white/65 shadow-inner"
+                className="w-5 h-5 rounded-full border-2 border-[#fff3cf]/85 shadow-[inset_-2px_-2px_3px_rgba(0,0,0,0.35),inset_2px_2px_3px_rgba(255,255,255,0.45)]"
                 style={{ background: nextColor.hex }}
               />
             </div>
-            <RefreshCw className="w-3.5 h-3.5 text-amber-300" />
-            <span className="whitespace-nowrap">Tukar</span>
+            <RefreshCw className="w-4 h-4 text-[#fff3cf] drop-shadow" strokeWidth={2.5} />
+            <span className="whitespace-nowrap drop-shadow-[0_1px_2px_rgba(40,18,6,0.85)]">Tukar</span>
           </button>
         </div>
       )}

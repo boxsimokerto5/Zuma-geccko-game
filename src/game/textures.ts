@@ -50,6 +50,8 @@ const ASSET_URLS = {
   explorerHappy: '/src/assets/images/explorer_happy_1798447296703.jpg',
   boulderRopes: '/src/assets/images/cracked_boulder_ropes_1798447294992.jpg',
   blade: '/src/assets/images/knife_blade_1798447295520.jpg',
+  woodenCage: '/src/assets/images/wooden_cage_clean_1798453121325.jpg',
+  scarabBase: '/src/assets/images/stone_scarab_base_1798453076394.jpg',
 } as const;
 
 type ChromaKeyMode = 'green' | 'magenta' | 'none';
@@ -905,6 +907,227 @@ export function createStraightRopesSpriteTexture(): THREE.CanvasTexture {
   fallback.height = 128;
   const tex = configureColorTexture(fallback, 8);
   return attachSpriteImage(tex, ASSET_URLS.boulderRopes, 'green', { y0: 0.01, y1: 0.31 });
+}
+
+// Illustrated wooden rescue cage with vertical metallic iron bars (transparent between bars)
+export function createWoodenCageTexture(): THREE.CanvasTexture {
+  const fallback = document.createElement('canvas');
+  fallback.width = 256;
+  fallback.height = 256;
+  const ctx = fallback.getContext('2d')!;
+  ctx.fillStyle = '#9b6434';
+  ctx.fillRect(16, 16, 224, 28);
+  ctx.fillRect(16, 212, 224, 28);
+  ctx.fillRect(16, 44, 24, 168);
+  ctx.fillRect(216, 44, 24, 168);
+  const tex = configureColorTexture(fallback, 8);
+  return attachSpriteImage(tex, ASSET_URLS.woodenCage, 'green');
+}
+
+// Illustrated top-down carved circular tan sandstone temple pedestal under the golden scarab
+export function createStoneScarabBaseTexture(): THREE.CanvasTexture {
+  const fallback = document.createElement('canvas');
+  fallback.width = 256;
+  fallback.height = 256;
+  const ctx = fallback.getContext('2d')!;
+  ctx.fillStyle = '#a89578';
+  ctx.beginPath();
+  ctx.arc(128, 128, 114, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#3b2b1d';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+  const tex = configureColorTexture(fallback, 8);
+  return attachSpriteImage(tex, ASSET_URLS.scarabBase, 'green');
+}
+
+// Seamless high-res carved sandstone Aztec track channel with stacked stone curbs, cracks, moss & sun medallions!
+export function createStoneTrackTexture(maxAnisotropy: number): THREE.CanvasTexture {
+  const w = 512;
+  const h = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  const curbW = Math.round(w * 0.175); // ~90px stacked stone brick curb on each side
+
+  // Inner carved sandstone channel bed
+  const bedGrad = ctx.createLinearGradient(curbW, 0, w - curbW, 0);
+  bedGrad.addColorStop(0.0, '#6a5b46');
+  bedGrad.addColorStop(0.09, '#938166');
+  bedGrad.addColorStop(0.5, '#a89679');
+  bedGrad.addColorStop(0.91, '#938166');
+  bedGrad.addColorStop(1.0, '#6a5b46');
+  ctx.fillStyle = bedGrad;
+  ctx.fillRect(curbW - 6, 0, w - curbW * 2 + 12, h);
+
+  // Subtle carved floor grit speckles
+  for (let i = 0; i < 420; i++) {
+    const sx = curbW + ((i * 73) % (w - curbW * 2));
+    const sy = (i * 139) % h;
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(65,50,34,0.12)' : 'rgba(235,220,185,0.11)';
+    ctx.fillRect(sx, sy, 2 + (i % 3), 2 + (i % 2));
+  }
+
+  // Horizontal carved slab joint lines matching tile wrap cleanly
+  ctx.strokeStyle = 'rgba(64, 50, 34, 0.5)';
+  ctx.lineWidth = 3;
+  [0, 256].forEach((jy) => {
+    ctx.beginPath();
+    ctx.moveTo(curbW, jy + 1.5);
+    ctx.lineTo(w - curbW, jy + 1.5);
+    ctx.stroke();
+  });
+
+  // Diagonal hairline cracks across stone bed
+  ctx.strokeStyle = 'rgba(62, 48, 32, 0.36)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(curbW + 26, 118);
+  ctx.lineTo(curbW + 64, 146);
+  ctx.lineTo(curbW + 84, 140);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(w - curbW - 22, 378);
+  ctx.lineTo(w - curbW - 58, 354);
+  ctx.lineTo(w - curbW - 88, 368);
+  ctx.stroke();
+
+  // Carved Aztec sunburst medallion centered inside the tile groove
+  const drawSunCarving = (cx: number, cy: number, r: number) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Faint warm recessed aura
+    const sunG = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.15);
+    sunG.addColorStop(0, 'rgba(64, 48, 30, 0.28)');
+    sunG.addColorStop(1, 'rgba(64, 48, 30, 0)');
+    ctx.fillStyle = sunG;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 10 crisp carved triangle rays
+    ctx.fillStyle = '#63523c';
+    ctx.strokeStyle = '#3b2f20';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 10; i++) {
+      ctx.save();
+      ctx.rotate((i / 10) * Math.PI * 2);
+      ctx.beginPath();
+      ctx.moveTo(-7, -r * 0.48);
+      ctx.lineTo(0, -r * 0.96);
+      ctx.lineTo(7, -r * 0.48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Concentric carved stone ring & center dot
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2);
+    ctx.fillStyle = '#8b795e';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#4e3f2d';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#4e3f2d';
+    ctx.fill();
+    ctx.restore();
+  };
+  drawSunCarving(w * 0.5, h * 0.5, 58);
+
+  // Inner channel edge drop-shadow walls next to stone curbs
+  ctx.fillStyle = 'rgba(42, 30, 18, 0.42)';
+  ctx.fillRect(curbW - 2, 0, 10, h);
+  ctx.fillRect(w - curbW - 8, 0, 10, h);
+
+  // Draw raised stacked sandstone brick curbs on LEFT & RIGHT edges (tile-seamless vertically!)
+  const brickHeights = [128, 128, 128, 128];
+  const drawCurbColumn = (xStart: number, isLeft: boolean) => {
+    let y = 0;
+    brickHeights.forEach((bh, idx) => {
+      const insetX = isLeft ? 4 : xStart + 2;
+      const bw = curbW - 6;
+      const by = y + 2;
+      const hIn = bh - 4;
+
+      // Slight natural warm hue variation per stone brick
+      const shade = idx % 2 === 0 ? '#bca989' : '#b29e7e';
+      const darkSide = idx % 2 === 0 ? '#7d6b50' : '#736148';
+
+      // Base bevel block
+      const bGrad = ctx.createLinearGradient(insetX, by, insetX + bw, by);
+      if (isLeft) {
+        bGrad.addColorStop(0.0, darkSide);
+        bGrad.addColorStop(0.22, shade);
+        bGrad.addColorStop(0.84, '#cab899');
+        bGrad.addColorStop(1.0, '#6e5c42');
+      } else {
+        bGrad.addColorStop(0.0, '#6e5c42');
+        bGrad.addColorStop(0.16, '#cab899');
+        bGrad.addColorStop(0.78, shade);
+        bGrad.addColorStop(1.0, darkSide);
+      }
+      ctx.fillStyle = bGrad;
+      ctx.beginPath();
+      ctx.roundRect(insetX, by, bw, hIn, 12);
+      ctx.fill();
+
+      // Top highlight lip
+      ctx.strokeStyle = 'rgba(255, 245, 215, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(insetX + 12, by + 6);
+      ctx.lineTo(insetX + bw - 12, by + 6);
+      ctx.stroke();
+
+      // Bold cartoon dark-brown ink outline
+      ctx.strokeStyle = '#382a1b';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(insetX, by, bw, hIn, 12);
+      ctx.stroke();
+
+      // Occasional stone chip notch / crack
+      if (idx === 1 || idx === 3) {
+        const cx = isLeft ? insetX + 18 : insetX + bw - 22;
+        ctx.strokeStyle = '#473623';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, by + 34);
+        ctx.lineTo(cx + (isLeft ? 18 : -16), by + 48);
+        ctx.lineTo(cx + (isLeft ? 10 : -8), by + 66);
+        ctx.stroke();
+      }
+
+      // Soft mossy green tufts clinging to outer edge on selected bricks
+      if ((isLeft && idx === 2) || (!isLeft && idx === 0)) {
+        ctx.fillStyle = '#53a62c';
+        ctx.strokeStyle = '#265213';
+        ctx.lineWidth = 2.5;
+        const mx = isLeft ? insetX + 8 : insetX + bw - 8;
+        ctx.beginPath();
+        ctx.ellipse(mx, by + 38, 12, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      y += bh;
+    });
+  };
+
+  drawCurbColumn(0, true);
+  drawCurbColumn(w - curbW, false);
+
+  const tex = configureColorTexture(canvas, maxAnisotropy, true);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
 }
 
 // Braided twisted golden hemp rope texture
