@@ -437,7 +437,7 @@ export default function App() {
             {/* Left corner lush green leaves & bright yellow flowers */}
             <svg
               viewBox="0 0 180 150"
-              className="pointer-events-none hidden sm:block absolute left-0 bottom-0 w-32 md:w-44 h-auto"
+              className="pointer-events-none absolute left-0 bottom-0 w-20 sm:w-32 md:w-44 h-auto opacity-95"
               aria-hidden="true"
             >
               <path d="M-10,150 Q15,45 78,28 Q56,88 30,150 Z" fill="#2d9e36" stroke="#14541c" strokeWidth="3" />
@@ -471,7 +471,7 @@ export default function App() {
             {/* Right corner mirrored lush green leaves & bright yellow flowers */}
             <svg
               viewBox="0 0 180 150"
-              className="pointer-events-none hidden sm:block absolute right-0 bottom-0 w-32 md:w-44 h-auto -scale-x-100"
+              className="pointer-events-none absolute right-0 bottom-0 w-20 sm:w-32 md:w-44 h-auto -scale-x-100 opacity-95"
               aria-hidden="true"
             >
               <path d="M-10,150 Q15,45 78,28 Q56,88 30,150 Z" fill="#2d9e36" stroke="#14541c" strokeWidth="3" />

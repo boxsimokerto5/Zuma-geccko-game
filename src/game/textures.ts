@@ -34,6 +34,149 @@ function configureDataTexture(
   return tex;
 }
 
+const ASSET_URLS = {
+  meadowBg: '/src/assets/images/jungle_meadow_bg_1798447290530.jpg',
+  scarab: '/src/assets/images/scarab_shooter_1798447293488.jpg',
+  explorerPanic: '/src/assets/images/explorer_panic_1798447295111.jpg',
+  explorerHappy: '/src/assets/images/explorer_happy_1798447296703.jpg',
+  boulderRopes: '/src/assets/images/cracked_boulder_ropes_1798447294992.jpg',
+  blade: '/src/assets/images/knife_blade_1798447295520.jpg',
+} as const;
+
+type ChromaKeyMode = 'green' | 'magenta' | 'none';
+
+interface CropRect {
+  x0?: number;
+  x1?: number;
+  y0?: number;
+  y1?: number;
+}
+
+const processedCanvasCache = new Map<string, HTMLCanvasElement>();
+
+function applyChromaKey(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  mode: ChromaKeyMode,
+): void {
+  if (mode === 'none') return;
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+  const len = d.length;
+
+  if (mode === 'green') {
+    for (let i = 0; i < len; i += 4) {
+      const r = d[i];
+      const g = d[i + 1];
+      const b = d[i + 2];
+      const maxRB = r > b ? r : b;
+      const gExcess = g - maxRB;
+
+      if (g > 105 && gExcess > 48) {
+        if (gExcess >= 112) {
+          d[i + 3] = 0;
+        } else {
+          const factor = 1 - (gExcess - 48) / 64;
+          d[i + 3] = Math.round(d[i + 3] * factor);
+          // Despill soft edge pixels so dark ink outlines never show green halos
+          d[i + 1] = Math.min(g, maxRB + 10);
+        }
+      } else if (gExcess > 14 && g > 70) {
+        // Gentle fringe despill on anti-aliased edge pixels touching neon green
+        d[i + 1] = Math.min(g, maxRB + 12);
+      }
+    }
+  } else if (mode === 'magenta') {
+    for (let i = 0; i < len; i += 4) {
+      const r = d[i];
+      const g = d[i + 1];
+      const b = d[i + 2];
+      const minRB = r < b ? r : b;
+      const mExcess = minRB - g;
+
+      if (r > 105 && b > 105 && mExcess > 48) {
+        if (mExcess >= 112) {
+          d[i + 3] = 0;
+        } else {
+          const factor = 1 - (mExcess - 48) / 64;
+          d[i + 3] = Math.round(d[i + 3] * factor);
+          const clamp = g + 20;
+          if (r > clamp) d[i] = clamp;
+          if (b > clamp) d[i + 2] = clamp;
+        }
+      } else if (mExcess > 16 && r > 90 && b > 90) {
+        const clamp = g + 24;
+        if (r > clamp) d[i] = clamp;
+        if (b > clamp) d[i + 2] = clamp;
+      }
+    }
+  }
+
+  ctx.putImageData(imgData, 0, 0);
+}
+
+function attachSpriteImage(
+  tex: THREE.CanvasTexture,
+  url: string,
+  mode: ChromaKeyMode,
+  crop?: CropRect,
+  tintHex?: string,
+): THREE.CanvasTexture {
+  const cacheKey = `${url}|${mode}|${crop?.x0 ?? 0},${crop?.y0 ?? 0},${crop?.x1 ?? 1},${crop?.y1 ?? 1}|${tintHex ?? ''}`;
+  const cached = processedCanvasCache.get(cacheKey);
+  if (cached) {
+    tex.image = cached;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.decoding = 'async';
+  img.onload = () => {
+    const sx = Math.floor((crop?.x0 ?? 0) * img.naturalWidth);
+    const sy = Math.floor((crop?.y0 ?? 0) * img.naturalHeight);
+    const sw = Math.max(1, Math.floor(((crop?.x1 ?? 1) - (crop?.x0 ?? 0)) * img.naturalWidth));
+    const sh = Math.max(1, Math.floor(((crop?.y1 ?? 1) - (crop?.y0 ?? 0)) * img.naturalHeight));
+
+    // Cap max texture dim to 1024px for crisp detail & fast GPU upload
+    const maxDim = mode === 'none' ? 1024 : 768;
+    const scale = Math.min(1, maxDim / Math.max(sw, sh));
+    const outW = Math.max(1, Math.round(sw * scale));
+    const outH = Math.max(1, Math.round(sh * scale));
+
+    const out = document.createElement('canvas');
+    out.width = outW;
+    out.height = outH;
+    const octx = out.getContext('2d')!;
+    if (mode === 'none') {
+      octx.filter = 'saturate(1.18) contrast(1.08)';
+    }
+    octx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+    octx.filter = 'none';
+
+    if (mode !== 'none') {
+      applyChromaKey(octx, outW, outH, mode);
+    }
+
+    if (tintHex) {
+      octx.save();
+      octx.globalCompositeOperation = 'multiply';
+      octx.globalAlpha = 0.22;
+      octx.fillStyle = tintHex;
+      octx.fillRect(0, 0, outW, outH);
+      octx.restore();
+    }
+
+    processedCanvasCache.set(cacheKey, out);
+    tex.image = out;
+    tex.needsUpdate = true;
+  };
+  img.src = url;
+  return tex;
+}
+
 // Sharp 8-ray compass sunburst emblem matching the reference screenshot marbles
 function drawSunburstEmblem(
   ctx: CanvasRenderingContext2D,
@@ -317,7 +460,9 @@ export function createJungleMeadowTexture(
     ctx.fill();
   }
 
-  return configureColorTexture(canvas, maxAnisotropy);
+  const tex = configureColorTexture(canvas, maxAnisotropy);
+  const tint = theme.id === 'meadow' ? undefined : theme.floorBase;
+  return attachSpriteImage(tex, ASSET_URLS.meadowBg, 'none', undefined, tint);
 }
 
 // Layered cartoon tropical bush canopy sprite texture for lush perimeter depth
@@ -558,7 +703,8 @@ export function createScarabMedallionTexture(): THREE.CanvasTexture {
   ctx.stroke();
 
   ctx.restore();
-  return configureColorTexture(canvas, 8);
+  const tex = configureColorTexture(canvas, 8);
+  return attachSpriteImage(tex, ASSET_URLS.scarab, 'magenta');
 }
 
 // High-detail riveted wooden-handle steel knife blade (512x256, blade points RIGHT +X)
@@ -669,7 +815,8 @@ export function createBladeTexture(): THREE.CanvasTexture {
   });
 
   ctx.restore();
-  return configureColorTexture(canvas, 8);
+  const tex = configureColorTexture(canvas, 8);
+  return attachSpriteImage(tex, ASSET_URLS.blade, 'green');
 }
 
 // Sculpted cracked granite boulder with cross-wrapped twisted rope lashings (matches screenshot!)
@@ -722,6 +869,24 @@ export function createBoulderTexture(): THREE.CanvasTexture {
   ctx.strokeRect(8, 8, size - 16, size - 16);
 
   return configureColorTexture(canvas, 8);
+}
+
+// High-detail illustrated cracked boulder cutout cropped cleanly from the combined artwork
+export function createBoulderSpriteTexture(): THREE.CanvasTexture {
+  const fallback = document.createElement('canvas');
+  fallback.width = 256;
+  fallback.height = 168;
+  const tex = configureColorTexture(fallback, 8);
+  return attachSpriteImage(tex, ASSET_URLS.boulderRopes, 'green', { y0: 0.36, y1: 0.87 });
+}
+
+// Matching 3 braided vertical ropes cutout cropped cleanly from the upper half of the artwork
+export function createRopesSpriteTexture(): THREE.CanvasTexture {
+  const fallback = document.createElement('canvas');
+  fallback.width = 256;
+  fallback.height = 148;
+  const tex = configureColorTexture(fallback, 8);
+  return attachSpriteImage(tex, ASSET_URLS.boulderRopes, 'green', { y0: 0.0, y1: 0.43 });
 }
 
 // Braided twisted golden hemp rope texture
@@ -1199,7 +1364,9 @@ export function createExplorerTexture(mood: 'nervous' | 'panic' | 'happy'): THRE
   }
 
   ctx.restore();
-  return configureColorTexture(canvas, 8);
+  const tex = configureColorTexture(canvas, 8);
+  const url = mood === 'happy' ? ASSET_URLS.explorerHappy : ASSET_URLS.explorerPanic;
+  return attachSpriteImage(tex, url, 'green');
 }
 
 export function createPowerUpSpriteTexture(type: PowerUpType): THREE.CanvasTexture {

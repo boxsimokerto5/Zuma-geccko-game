@@ -3,12 +3,11 @@ import { BALL_RADIUS, TempleTheme } from './types';
 import { TrackLUT } from './levels';
 import {
   createBladeTexture,
-  createBoulderTexture,
-  createCanopyClusterTexture,
+  createBoulderSpriteTexture,
   createContactShadowTexture,
   createExplorerTexture,
   createJungleMeadowTexture,
-  createRopeTexture,
+  createRopesSpriteTexture,
   createScarabMedallionTexture,
   createStoneBumpTexture,
   createWoodFrameTexture,
@@ -70,25 +69,25 @@ export function buildFrogIdol(stoneBump: THREE.Texture): FrogRig {
     roughness: 0.65,
     metalness: 0.15,
   });
-  const plinthBase = new THREE.Mesh(new THREE.CylinderGeometry(1.72, 1.9, 0.28, 32), darkRingMat);
-  plinthBase.position.y = 0.14;
+  const plinthBase = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.66, 0.24, 32), darkRingMat);
+  plinthBase.position.y = 0.12;
   plinthBase.receiveShadow = true;
   plinthBase.castShadow = true;
   group.add(plinthBase);
 
-  const plinthTop = new THREE.Mesh(new THREE.CylinderGeometry(1.56, 1.62, 0.12, 32), plinthMat);
-  plinthTop.position.y = 0.3;
+  const plinthTop = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.4, 0.12, 32), plinthMat);
+  plinthTop.position.y = 0.28;
   plinthTop.receiveShadow = true;
   group.add(plinthTop);
 
   const shadowTex = createContactShadowTexture();
   const shadowPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.6, 4.6),
+    new THREE.PlaneGeometry(4.5, 4.5),
     new THREE.MeshBasicMaterial({
       map: shadowTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.5,
+      opacity: 0.48,
     }),
   );
   shadowPlane.rotation.x = -Math.PI / 2;
@@ -106,76 +105,54 @@ export function buildFrogIdol(stoneBump: THREE.Texture): FrogRig {
     metalness: 0.85,
   });
   const bronzeMat = new THREE.MeshStandardMaterial({
-    color: 0xb87314,
-    roughness: 0.36,
-    metalness: 0.72,
-  });
-  const redEnamelMat = new THREE.MeshStandardMaterial({
-    color: 0xd91818,
-    roughness: 0.26,
-    metalness: 0.35,
-  });
-  const tealEnamelMat = new THREE.MeshStandardMaterial({
-    color: 0x0ca69c,
-    roughness: 0.24,
-    metalness: 0.42,
+    color: 0x6b3e12,
+    roughness: 0.46,
+    metalness: 0.65,
   });
 
-  // Ornate rotating golden scarab medallion combining 3D gold rim + crisp illustrated beetle art
+  // Ornate rotating golden scarab medallion using crisp illustrated beetle artwork
   const scarabTex = createScarabMedallionTexture();
   const bodyDisc = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.18, 1.24, 0.14, 32),
+    new THREE.CylinderGeometry(1.06, 1.12, 0.14, 32),
     bronzeMat,
   );
-  bodyDisc.position.set(0, 0.32, 0);
+  bodyDisc.position.set(0, 0.3, 0);
   bodyDisc.castShadow = true;
   bodyGroup.add(bodyDisc);
 
   const scarabPlane = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.85, 3.85),
+    new THREE.PlaneGeometry(3.96, 3.96),
     new THREE.MeshBasicMaterial({
       map: scarabTex,
       transparent: true,
-      alphaTest: 0.08,
+      alphaTest: 0.12,
       depthWrite: true,
+      toneMapped: false,
     }),
   );
-  // Rotate so top of texture (mandibles & eyes) faces local +Z toward mouthSocket
+  // Rotate so top of texture (front pincers) faces local +Z toward mouthSocket
   scarabPlane.rotation.set(-Math.PI / 2, 0, Math.PI);
-  scarabPlane.position.set(0, 0.62, 0.05);
+  scarabPlane.position.set(0, 0.62, 0.02);
   bodyGroup.add(scarabPlane);
 
-  // Subtle raised 3D golden rim bevels framing the dorsal wing shell
-  const goldRim = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.08, 10, 28), goldMat);
-  goldRim.rotation.x = Math.PI / 2;
-  goldRim.position.set(0, 0.42, 0);
-  bodyGroup.add(goldRim);
-
-  // Subtle 3D red/teal specular jewels flanking the wings for dynamic light glints
-  [-1, 1].forEach((side) => {
-    const gem = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), side < 0 ? redEnamelMat : tealEnamelMat);
-    gem.position.set(side * 0.92, 0.56, 0.02);
-    bodyGroup.add(gem);
-  });
-
-  // Glowing golden-rimmed dorsal socket displaying the NEXT marble color right inside the beetle's center ring!
-  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.065, 10, 20), goldMat);
+  // Glowing golden-rimmed dorsal socket displaying the NEXT marble color inside the scarab's central bezel ring!
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.055, 10, 22), goldMat);
   bezel.rotation.x = Math.PI / 2;
-  bezel.position.set(0, 0.69, -0.28);
+  bezel.position.set(0, 0.69, -0.32);
   bodyGroup.add(bezel);
 
   const nextOrbMat = new THREE.MeshPhysicalMaterial({
     color: 0x0b63e5,
     emissive: 0x041e5e,
-    emissiveIntensity: 0.72,
-    roughness: 0.16,
-    metalness: 0.08,
-    envMapIntensity: 0.65,
-    clearcoat: 0.82,
-    clearcoatRoughness: 0.12,
+    emissiveIntensity: 0.12,
+    roughness: 0.14,
+    metalness: 0.04,
+    envMapIntensity: 0.22,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.04,
   });
-  const nextOrbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.33, 20, 16), nextOrbMat);
-  nextOrbMesh.position.set(0, 0.78, -0.28);
+  const nextOrbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 16), nextOrbMat);
+  nextOrbMesh.position.set(0, 0.78, -0.32);
   nextOrbMesh.castShadow = true;
   bodyGroup.add(nextOrbMesh);
 
@@ -361,8 +338,8 @@ export function buildRescueTrap(
   const group = new THREE.Group();
   const disposables: Array<THREE.BufferGeometry | THREE.Material | THREE.Texture> = [];
 
-  const boulderTex = createBoulderTexture();
-  const ropeTex = createRopeTexture();
+  const boulderTex = createBoulderSpriteTexture();
+  const ropesTex = createRopesSpriteTexture();
   const bladeTex = createBladeTexture();
   const woodTex = createWoodFrameTexture();
   const woodMat = new THREE.MeshStandardMaterial({
@@ -375,17 +352,7 @@ export function buildRescueTrap(
     color: 0x3b2416,
     roughness: 0.9,
   });
-  const boulderMat = new THREE.MeshStandardMaterial({
-    map: boulderTex,
-    roughness: 0.82,
-    bumpMap: stoneBump,
-    bumpScale: 0.045,
-  });
-  const ropeMat = new THREE.MeshStandardMaterial({
-    map: ropeTex,
-    roughness: 0.88,
-  });
-  disposables.push(boulderTex, ropeTex, bladeTex, woodTex, woodMat, woodDarkMat, boulderMat, ropeMat);
+  disposables.push(boulderTex, ropesTex, bladeTex, woodTex, woodMat, woodDarkMat);
 
   // Beveled U-shaped wooden rescue chamber matching the reference screenshot!
   const chamber = new THREE.Group();
@@ -436,72 +403,88 @@ export function buildRescueTrap(
   const explorerMat = new THREE.MeshBasicMaterial({
     map: texNervous,
     transparent: true,
-    alphaTest: 0.06,
+    alphaTest: 0.14,
     side: THREE.DoubleSide,
+    toneMapped: false,
   });
-  const explorerGeo = new THREE.PlaneGeometry(3.65, 5.45);
+  // Exact 3:4 aspect ratio matching explorer_panic / explorer_happy sprites
+  const explorerGeo = new THREE.PlaneGeometry(3.85, 5.13);
   const explorerPlane = new THREE.Mesh(explorerGeo, explorerMat);
-  explorerPlane.rotation.x = -Math.PI * 0.42; // Crisp overhead readability
-  explorerPlane.position.set(0.05, 1.4, 0.28);
+  explorerPlane.rotation.x = -Math.PI * 0.42;
+  explorerPlane.position.set(0.05, 1.38, 0.35);
   chamber.add(explorerPlane);
   disposables.push(explorerGeo, explorerMat);
 
-  // Heavy cracked granite boulder suspended above the explorer with cross-wrapped braided ropes!
+  // Illustrated cracked granite boulder sprite suspended above the wooden frame!
   const boulderGroup = new THREE.Group();
-  boulderGroup.position.set(ropePos[0], 1.25, ropePos[1] + 2.8);
+  boulderGroup.position.set(ropePos[0], 1.48, ropePos[1] + 2.25);
   group.add(boulderGroup);
 
-  const rock = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.9, 2.4), boulderMat);
-  rock.castShadow = true;
-  rock.receiveShadow = true;
-  boulderGroup.add(rock);
-
-  // Crossed braided hemp rope lashings wrapping the boulder
-  const lash1 = new THREE.Mesh(new THREE.BoxGeometry(3.34, 1.98, 0.24), ropeMat);
-  const lash2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.98, 2.54), ropeMat);
-  boulderGroup.add(lash1, lash2);
-
-  // 3 braided vertical hemp ropes extending cleanly from upper canopy straight through the top rail to boulder!
-  const ropeGroup = new THREE.Group();
-  ropeGroup.position.set(ropePos[0], 0.96, ropePos[1]);
-  group.add(ropeGroup);
-  const ropeOffsets: [number, number, number, number][] = [
-    [-0.9, 0.0, 5.6, 0.14],
-    [0.0, 0.0, 5.6, 0.17],
-    [0.85, -1.05, 3.2, 0.13], // Right strand hangs directly toward the knife blade tip!
-  ];
-  ropeOffsets.forEach(([rx, rz, len, rad]) => {
-    const rMesh = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad, len, 10), ropeMat);
-    rMesh.rotation.x = Math.PI / 2;
-    rMesh.position.set(rx, 0.12, rz);
-    ropeGroup.add(rMesh);
+  const boulderPlaneGeo = new THREE.PlaneGeometry(4.6, 3.0);
+  const boulderPlaneMat = new THREE.MeshBasicMaterial({
+    map: boulderTex,
+    transparent: true,
+    alphaTest: 0.14,
+    side: THREE.DoubleSide,
+    toneMapped: false,
   });
+  const boulderSprite = new THREE.Mesh(boulderPlaneGeo, boulderPlaneMat);
+  boulderSprite.rotation.x = -Math.PI / 2;
+  boulderGroup.add(boulderSprite);
+  disposables.push(boulderPlaneGeo, boulderPlaneMat);
 
-  // Subtle amber frayed-rope target glow right where the blade cuts!
+  // 3 braided vertical hemp ropes cutout sprite extending straight UP through the top rail!
+  const ropeGroup = new THREE.Group();
+  ropeGroup.position.set(ropePos[0], 1.18, ropePos[1] - 0.15);
+  group.add(ropeGroup);
+
+  const ropesPlaneGeo = new THREE.PlaneGeometry(4.6, 2.64);
+  const ropesPlaneMat = new THREE.MeshBasicMaterial({
+    map: ropesTex,
+    transparent: true,
+    alphaTest: 0.14,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  const ropesLower = new THREE.Mesh(ropesPlaneGeo, ropesPlaneMat);
+  ropesLower.rotation.x = -Math.PI / 2;
+  ropeGroup.add(ropesLower);
+
+  // Seamless upper rope continuation so the 3 ropes never cut short on tall or widescreen viewports
+  const ropesUpper = new THREE.Mesh(ropesPlaneGeo, ropesPlaneMat);
+  ropesUpper.rotation.x = -Math.PI / 2;
+  ropesUpper.position.set(0, 0, -2.55);
+  ropeGroup.add(ropesUpper);
+  disposables.push(ropesPlaneGeo, ropesPlaneMat);
+
+  // Subtle amber frayed-rope target glow right on the right braided rope!
   const knotGlow = new THREE.Mesh(
-    new THREE.SphereGeometry(0.32, 12, 10),
+    new THREE.SphereGeometry(0.28, 12, 10),
     new THREE.MeshBasicMaterial({
       color: 0xffd54f,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.65,
+      toneMapped: false,
     }),
   );
-  knotGlow.position.set(0.85, 0.22, 0);
+  knotGlow.position.set(0.76, 0.2, 0.15);
   ropeGroup.add(knotGlow);
 
-  // Calibrated wood-handle steel knife blade (handle hugs lead marble; tip meets frayed rope cleanly at x=-2.5!)
+  // Calibrated wood-handle steel knife blade (flipped so RIGHT handle hugs lead marble & LEFT tip slices right rope!)
   const bladeGroup = new THREE.Group();
   const bladePlaneMat = new THREE.MeshBasicMaterial({
     map: bladeTex,
     transparent: true,
-    alphaTest: 0.08,
+    alphaTest: 0.15,
     side: THREE.DoubleSide,
+    toneMapped: false,
   });
-  const bladePlaneGeo = new THREE.PlaneGeometry(3.0, 1.45);
+  // Exact 16:9 ratio matching knife_blade_1798447295520.jpg
+  const bladePlaneGeo = new THREE.PlaneGeometry(3.0, 1.6875);
   const bladeMesh = new THREE.Mesh(bladePlaneGeo, bladePlaneMat);
   bladeMesh.rotation.x = -Math.PI / 2;
-  bladeMesh.scale.set(1, -1, 1);
-  bladeMesh.position.set(1.0, 0.46, 0);
+  bladeMesh.scale.set(-1, -1, 1);
+  bladeMesh.position.set(0.62, 0.66, 0);
   bladeGroup.add(bladeMesh);
   group.add(bladeGroup);
   disposables.push(bladePlaneGeo, bladePlaneMat);
@@ -524,9 +507,9 @@ export function buildRescueTrap(
       if (droppedProgress > 0) {
         // Boulder drops sharply onto chamber!
         ropeGroup.visible = false;
-        const dropZ = ropePos[1] + 2.8 + droppedProgress * 4.4;
-        boulderGroup.position.set(ropePos[0], 1.25 - droppedProgress * 0.35, dropZ);
-        boulderGroup.rotation.z = droppedProgress * 0.16;
+        const dropZ = ropePos[1] + 2.25 + droppedProgress * 4.5;
+        boulderGroup.position.set(ropePos[0], 1.48 - droppedProgress * 0.28, dropZ);
+        boulderGroup.rotation.y = droppedProgress * 0.14;
         explorerPlane.scale.y = Math.max(0.28, 1 - droppedProgress * 0.72);
         return;
       }
@@ -536,11 +519,12 @@ export function buildRescueTrap(
       const shake = currentMood === 'happy' ? 0 : (0.04 + danger * 0.14);
       explorerPlane.position.x = Math.sin(elapsed * 26) * shake;
       if (currentMood === 'happy') {
-        explorerPlane.position.y = 1.35 + Math.abs(Math.sin(elapsed * 8)) * 0.55;
+        explorerPlane.position.y = 1.38 + Math.abs(Math.sin(elapsed * 8)) * 0.55;
       } else {
-        explorerPlane.position.y = 1.35;
+        explorerPlane.position.y = 1.38;
       }
-      boulderGroup.rotation.z = Math.sin(elapsed * (3 + danger * 9)) * (0.02 + danger * 0.08);
+      boulderGroup.position.set(ropePos[0], 1.48, ropePos[1] + 2.25);
+      boulderGroup.rotation.y = Math.sin(elapsed * (3 + danger * 9)) * (0.02 + danger * 0.075);
       knotGlow.scale.setScalar(0.85 + Math.sin(elapsed * 8) * 0.2 + danger * 0.4);
       (knotGlow.material as THREE.MeshBasicMaterial).color.setHex(danger > 0.7 ? 0xff3b30 : 0xffd54f);
     },
@@ -602,58 +586,51 @@ export function buildTempleArena(
   const floorTex = createJungleMeadowTexture(theme, maxAnisotropy, isRescue);
   disposables.push(stoneBump, floorTex);
 
-  // Main sunlit meadow surface sized large enough to fill portrait & widescreen viewports edge-to-edge
-  const floorGeo = new THREE.BoxGeometry(46.0, 1.0, 38.0);
-  const floorMat = new THREE.MeshStandardMaterial({
+  // Exact 4:3 unlit sunlit jungle meadow surface so artwork renders crisp, rich & completely haze-free!
+  const floorGeo = new THREE.BoxGeometry(28.0, 1.0, 21.0);
+  const floorMat = new THREE.MeshBasicMaterial({
     map: floorTex,
-    roughness: 0.9,
-    metalness: 0.02,
+    toneMapped: false,
   });
   const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-  floorMesh.position.y = -0.5;
-  floorMesh.receiveShadow = true;
+  floorMesh.position.set(0, -0.5, -1.2);
   group.add(floorMesh);
   disposables.push(floorGeo, floorMat);
 
-  // Outer lush jungle canopy expanse extending seamlessly into warm sunlit fog
+  // Outer lush deep jungle canopy expanse extending seamlessly on ultrawide displays
   const outerGeo = new THREE.PlaneGeometry(180, 160);
-  const outerMat = new THREE.MeshStandardMaterial({
-    color: theme.floorBase,
-    roughness: 0.96,
+  const outerMat = new THREE.MeshBasicMaterial({
+    color: theme.bgHex,
+    toneMapped: false,
   });
   const outerFloor = new THREE.Mesh(outerGeo, outerMat);
   outerFloor.rotation.x = -Math.PI / 2;
   outerFloor.position.y = -1.02;
-  outerFloor.receiveShadow = true;
   group.add(outerFloor);
   disposables.push(outerGeo, outerMat);
 
-  // Deep recessed track rail bed sized generously for plump larger marbles
+  // Crisp deep-contrast track rail bed under plump jewel marbles
   const curbGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.22, 0.025);
-  const curbMat = new THREE.MeshStandardMaterial({
-    color: theme.curbColor,
-    roughness: 0.78,
-    metalness: 0.08,
+  const curbMat = new THREE.MeshBasicMaterial({
+    color: 0x1a3817,
+    toneMapped: false,
     polygonOffset: true,
     polygonOffsetFactor: -1,
     polygonOffsetUnits: -1,
   });
   const curbMesh = new THREE.Mesh(curbGeo, curbMat);
-  curbMesh.receiveShadow = true;
   group.add(curbMesh);
   disposables.push(curbGeo, curbMat);
 
   const grooveGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.08, 0.048);
-  const grooveMat = new THREE.MeshStandardMaterial({
-    color: theme.grooveColor,
-    roughness: 0.94,
-    metalness: 0.04,
+  const grooveMat = new THREE.MeshBasicMaterial({
+    color: 0x0c1a0c,
+    toneMapped: false,
     polygonOffset: true,
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
   const grooveMesh = new THREE.Mesh(grooveGeo, grooveMat);
-  grooveMesh.receiveShadow = true;
   group.add(grooveMesh);
   disposables.push(grooveGeo, grooveMat);
 
@@ -690,45 +667,17 @@ export function buildTempleArena(
   group.add(rivetsMesh);
   disposables.push(rivetGeo, rivetMat);
 
-  // Lush layered cartoon tropical canopy leaf clusters framing the meadow perimeter!
-  const pHex = `#${theme.foliagePrimary.toString(16).padStart(6, '0')}`;
-  const aHex = `#${theme.foliageAccent.toString(16).padStart(6, '0')}`;
-  const canopyTex = createCanopyClusterTexture(pHex, aHex);
-  const canopyGeo = new THREE.PlaneGeometry(5.2, 5.2);
-  const canopyMat = new THREE.MeshBasicMaterial({
-    map: canopyTex,
-    transparent: true,
-    alphaTest: 0.12,
-    side: THREE.DoubleSide,
-  });
-  const bushCoords: [number, number, number][] = [
-    [-14.4, -8.8, 1.45], [-10.8, -9.8, 1.15], [10.8, -9.6, 1.2], [14.4, -8.6, 1.45],
-    [-14.6, -2.5, 1.3], [-14.6, 3.0, 1.3], [-14.0, 8.8, 1.4],
-    [14.6, -2.2, 1.3], [14.6, 3.2, 1.3], [14.0, 8.8, 1.4],
-    [-8.4, 10.2, 1.15], [-1.5, 10.4, 1.1], [5.4, 10.2, 1.15], [10.8, 9.8, 1.2],
-  ];
-  bushCoords.forEach(([x, z, s], i) => {
-    const cluster = new THREE.Mesh(canopyGeo, canopyMat);
-    cluster.rotation.x = -Math.PI / 2;
-    cluster.rotation.z = i * 0.72;
-    cluster.position.set(x, 0.35 + (i % 3) * 0.12, z);
-    cluster.scale.setScalar(s);
-    group.add(cluster);
-  });
-  disposables.push(canopyTex, canopyGeo, canopyMat);
-
-  // Cute yellow/white jungle flower accents around the meadow edges
-  const flGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.08, 7);
+  // Cute subtle yellow/white jungle flower accents around the meadow edges (keeps illustrated foliage borders clean!)
+  const flGeo = new THREE.CylinderGeometry(0.28, 0.28, 0.06, 7);
   const flMat = new THREE.MeshStandardMaterial({ color: theme.flowerColor, roughness: 0.5 });
   const flCoords: [number, number][] = [
-    [-12.0, -7.2], [-11.5, 7.6], [11.8, -7.4], [12.1, 7.2],
-    [-12.6, 0.2], [12.6, 0.4], [0.2, -8.8], [0.4, 8.8],
+    [-11.8, -6.2], [-11.4, 6.8], [11.6, -6.0], [11.9, 6.6],
   ];
   const flowers = new THREE.InstancedMesh(flGeo, flMat, flCoords.length);
   flCoords.forEach(([x, z], i) => {
-    dummy.position.set(x, 0.08, z);
+    dummy.position.set(x, 0.06, z);
     dummy.rotation.set(0, i * 0.7, 0);
-    dummy.scale.setScalar(0.85 + (i % 3) * 0.22);
+    dummy.scale.setScalar(0.8 + (i % 2) * 0.2);
     dummy.updateMatrix();
     flowers.setMatrixAt(i, dummy.matrix);
   });

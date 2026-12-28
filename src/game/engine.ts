@@ -284,8 +284,8 @@ export class ZumaEngine {
       powerPreference: 'high-performance',
     });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.04;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.setPixelRatio(this.isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.shadowMap.enabled = !this.isSoftwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -303,11 +303,11 @@ export class ZumaEngine {
     this.pmremGenerator = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = this.pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    // Bright sunlit tropical meadow lighting rig keeping marble jewels rich & saturated
-    this.hemiLight = new THREE.HemisphereLight(0xb5ecff, 0x2b6e24, 0.85);
+    // Crisp directional lighting rig calibrated near ~1.0 total diffuse so colors never clip pastel
+    this.hemiLight = new THREE.HemisphereLight(0xfffbe8, 0x1e4a18, 0.36);
     this.scene.add(this.hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight(0xfff5d4, 2.15);
+    this.keyLight = new THREE.DirectionalLight(0xfff8e0, 0.78);
     this.keyLight.position.set(10, 26, 12);
     this.keyLight.castShadow = !this.isSoftwareGl;
     this.keyLight.shadow.mapSize.width = 1024;
@@ -322,17 +322,18 @@ export class ZumaEngine {
     this.keyLight.shadow.normalBias = 0.025;
     this.scene.add(this.keyLight);
 
-    this.rimLight = new THREE.DirectionalLight(0xb7ff80, 0.8);
+    this.rimLight = new THREE.DirectionalLight(0xffe082, 0.18);
     this.rimLight.position.set(-14, 12, -16);
     this.scene.add(this.rimLight);
 
-    // Shared geometries & PBR textures
+    // Shared geometries & crisp jewel PBR textures
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     this.marbleGeo = new THREE.SphereGeometry(BALL_RADIUS, 26, 20);
-    this.marbleOutlineGeo = new THREE.SphereGeometry(BALL_RADIUS * 1.072, 20, 16);
+    this.marbleOutlineGeo = new THREE.SphereGeometry(BALL_RADIUS * 1.078, 20, 16);
     this.marbleOutlineMat = new THREE.MeshBasicMaterial({
-      color: 0x181c16,
+      color: 0x0e120c,
       side: THREE.BackSide,
+      toneMapped: false,
     });
     this.marbleBump = createMarbleBumpTexture();
     this.stoneBump = createStoneBumpTexture();
@@ -343,14 +344,14 @@ export class ZumaEngine {
       return new THREE.MeshPhysicalMaterial({
         map: tex,
         bumpMap: this.marbleBump,
-        bumpScale: 0.022,
-        roughness: 0.19,
-        metalness: 0.06,
-        envMapIntensity: 0.68,
-        clearcoat: 0.92,
-        clearcoatRoughness: 0.08,
+        bumpScale: 0.02,
+        roughness: 0.18,
+        metalness: 0.04,
+        envMapIntensity: 0.16,
+        clearcoat: 0.45,
+        clearcoatRoughness: 0.06,
         emissive: def.emissiveInt,
-        emissiveIntensity: 0.52,
+        emissiveIntensity: 0.06,
       });
     });
 
@@ -469,11 +470,11 @@ export class ZumaEngine {
 
     const theme = this.levelDef.theme;
     this.scene.background = new THREE.Color(theme.bgHex);
-    this.scene.fog = new THREE.FogExp2(theme.fogHex, 0.0125);
-    this.hemiLight.color.setHex(theme.hemiSkyColor);
-    this.hemiLight.groundColor.setHex(theme.hemiGroundColor);
-    this.keyLight.color.setHex(theme.keyLightColor);
-    this.rimLight.color.setHex(theme.rimLightColor);
+    this.scene.fog = null;
+    this.hemiLight.color.setHex(0xfffbe8);
+    this.hemiLight.groundColor.setHex(0x1e4a18);
+    this.keyLight.color.setHex(0xfff8e0);
+    this.rimLight.color.setHex(0xffe082);
 
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     this.arenaRig = buildTempleArena(theme, this.lut, maxAniso, !!this.levelDef.isRescue);
