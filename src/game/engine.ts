@@ -96,7 +96,10 @@ const _vAxis = new THREE.Vector3();
 const _vUp = new THREE.Vector3(0, 1, 0);
 const _vProj = new THREE.Vector3();
 const _rayPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TRACK_Y);
+const _groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const _rayHit = new THREE.Vector3();
+const _cornerRay = new THREE.Raycaster();
+const _cornerNdc = new THREE.Vector2();
 
 function detectSoftwareWebGL(): boolean {
   try {
@@ -420,6 +423,40 @@ export class ZumaEngine {
       this.camera.position.set(sx, camY, tiltZ + sz);
       this.camera.lookAt(sx * 0.2, 0, -0.12 + sz * 0.2);
     }
+    this.camera.updateMatrixWorld();
+    this.syncArenaBackgroundCover();
+  }
+
+  private syncArenaBackgroundCover(): void {
+    if (!this.arenaRig) return;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minZ = Infinity;
+    let maxZ = -Infinity;
+    const corners: [number, number][] = [
+      [-1, -1],
+      [1, -1],
+      [-1, 1],
+      [1, 1],
+    ];
+    for (const [cx, cy] of corners) {
+      _cornerNdc.set(cx, cy);
+      _cornerRay.setFromCamera(_cornerNdc, this.camera);
+      if (_cornerRay.ray.intersectPlane(_groundPlane, _rayHit)) {
+        if (_rayHit.x < minX) minX = _rayHit.x;
+        if (_rayHit.x > maxX) maxX = _rayHit.x;
+        if (_rayHit.z < minZ) minZ = _rayHit.z;
+        if (_rayHit.z > maxZ) maxZ = _rayHit.z;
+      }
+    }
+    if (isFinite(minX) && isFinite(maxX) && isFinite(minZ) && isFinite(maxZ)) {
+      this.arenaRig.fitBackground(
+        (minX + maxX) * 0.5,
+        (minZ + maxZ) * 0.5,
+        maxX - minX,
+        maxZ - minZ,
+      );
+    }
   }
 
   private clearEntities(): void {
@@ -493,6 +530,7 @@ export class ZumaEngine {
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     this.arenaRig = buildTempleArena(theme, this.lut, maxAniso, !!this.levelDef.isRescue);
     this.scene.add(this.arenaRig.group);
+    this.syncArenaBackgroundCover();
 
     if (this.levelDef.isRescue && this.levelDef.chamberPos && this.levelDef.ropePos) {
       this.rescueRig = buildRescueTrap(

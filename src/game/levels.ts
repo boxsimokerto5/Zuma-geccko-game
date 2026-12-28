@@ -387,7 +387,7 @@ export const RESCUE_LEVELS: LevelDef[] = [
     cornerRadius: 1.4,
     // Iconic crisp L/U perimeter matching the reference screenshot!
     controlPoints: [
-      [-10.4, 6.8],
+      [-9.4, 6.8],
       [9.8, 6.8],
       [9.8, -6.8],
       [-2.5, -6.8],
@@ -417,7 +417,7 @@ export const RESCUE_LEVELS: LevelDef[] = [
     cornerRadius: 1.25,
     // Stepped angular staircase weaving through the mossy temple pillars!
     controlPoints: [
-      [-10.4, 6.8],
+      [-9.4, 6.8],
       [-2.0, 6.8],
       [-2.0, 5.0],
       [4.8, 5.0],
@@ -455,7 +455,7 @@ export const RESCUE_LEVELS: LevelDef[] = [
     cornerRadius: 1.2,
     // Serpentine double S-bend climbing up the orchid sanctuary!
     controlPoints: [
-      [-10.4, 6.8],
+      [-9.4, 6.8],
       [9.8, 6.8],
       [9.8, 3.8],
       [6.4, 3.8],
@@ -491,7 +491,7 @@ export const RESCUE_LEVELS: LevelDef[] = [
     cornerRadius: 1.15,
     // Grand zig-zag golden glade corridor!
     controlPoints: [
-      [-10.4, 6.8],
+      [-9.4, 6.8],
       [-1.8, 6.8],
       [-1.8, 5.2],
       [9.8, 5.2],
@@ -529,7 +529,7 @@ export const RESCUE_LEVELS: LevelDef[] = [
     cornerRadius: 1.15,
     // Tight stepped switchback corridor inside the emerald bamboo grove!
     controlPoints: [
-      [-10.4, 6.8],
+      [-9.4, 6.8],
       [4.2, 6.8],
       [4.2, 4.8],
       [9.8, 4.8],
@@ -565,7 +565,7 @@ export const RESCUE_LEVELS: LevelDef[] = [
     cornerRadius: 1.15,
     // Ornate oasis key-turn track wrapping up to the hanging boulder rope!
     controlPoints: [
-      [-10.4, 6.8],
+      [-9.4, 6.8],
       [9.8, 6.8],
       [9.8, 4.2],
       [5.8, 4.2],

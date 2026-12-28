@@ -333,7 +333,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => engineRef.current?.cycleMusicTrack()}
-                className="stone-btn-jade h-9 px-2.5 rounded-full flex items-center gap-1 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                className="stone-btn-jade h-8 sm:h-9 px-2 sm:px-2.5 rounded-full flex items-center gap-1 text-xs font-semibold whitespace-nowrap cursor-pointer"
                 aria-label={`Musik: ${MUSIC_LABELS[hud.musicTrack]}`}
                 title="Ganti musik (Santai / Enerjik / Mati)"
               >
@@ -343,7 +343,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => engineRef.current?.toggleMute()}
-                className="stone-btn-jade h-9 w-9 rounded-full flex items-center justify-center cursor-pointer"
+                className="stone-btn-jade h-8 w-8 sm:h-9 sm:w-9 rounded-full flex items-center justify-center cursor-pointer"
                 aria-label={hud.muted ? 'Nyalakan suara' : 'Matikan suara'}
                 title={hud.muted ? 'Nyalakan suara (M)' : 'Matikan suara (M)'}
               >
@@ -352,7 +352,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => engineRef.current?.togglePause()}
-                className="stone-btn-jade h-9 px-2.5 sm:px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                className="stone-btn-jade h-8 sm:h-9 px-2 sm:px-3 rounded-full flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
                 aria-label={hud.phase === 'PAUSED' ? 'Lanjutkan' : 'Jeda'}
               >
                 {hud.phase === 'PAUSED' ? (

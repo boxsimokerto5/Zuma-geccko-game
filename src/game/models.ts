@@ -49,6 +49,7 @@ export interface TempleArenaRig {
   rivetsMesh: THREE.InstancedMesh;
   rivetCount: number;
   disposables: Array<THREE.BufferGeometry | THREE.Material | THREE.Texture>;
+  fitBackground(centerX: number, centerZ: number, viewW: number, viewH: number): void;
   updateArena(elapsed: number, danger: number): void;
 }
 
@@ -359,8 +360,9 @@ export function buildRescueTrap(
   chamber.position.set(chamberPos[0], 0, chamberPos[1]);
   group.add(chamber);
 
-  const floorSlab = new THREE.Mesh(new THREE.BoxGeometry(5.9, 0.2, 6.6), woodDarkMat);
-  floorSlab.position.set(0, 0.1, 2.2);
+  // Flush inner wooden floor slab aligned strictly inside the side walls and bottom beam (zero overhang!)
+  const floorSlab = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.2, 7.2), woodDarkMat);
+  floorSlab.position.set(0, 0.1, -0.3);
   floorSlab.receiveShadow = true;
   chamber.add(floorSlab);
 
@@ -450,11 +452,13 @@ export function buildRescueTrap(
   ropesLower.rotation.x = -Math.PI / 2;
   ropeGroup.add(ropesLower);
 
-  // Seamless upper rope continuation so the 3 ropes never cut short on tall or widescreen viewports
-  const ropesUpper = new THREE.Mesh(ropesPlaneGeo, ropesPlaneMat);
-  ropesUpper.rotation.x = -Math.PI / 2;
-  ropesUpper.position.set(0, 0, -2.55);
-  ropeGroup.add(ropesUpper);
+  // Seamless vertical rope continuation strips stretching off the top edge even on tall portrait phones!
+  for (let ri = 1; ri <= 6; ri++) {
+    const seg = new THREE.Mesh(ropesPlaneGeo, ropesPlaneMat);
+    seg.rotation.x = -Math.PI / 2;
+    seg.position.set(0, 0, -2.55 * ri);
+    ropeGroup.add(seg);
+  }
   disposables.push(ropesPlaneGeo, ropesPlaneMat);
 
   // Subtle amber frayed-rope target glow right on the right braided rope!
@@ -561,7 +565,8 @@ function buildTrackChannelGeometry(lut: TrackLUT, halfWidth: number, yOffset: nu
       const b = a + 1;
       const c = a + 2;
       const d = a + 3;
-      indices.push(a, c, b, b, c, d);
+      // Counter-clockwise winding facing straight UP (+Y) so track rails are never back-face culled!
+      indices.push(a, b, c, b, d, c);
     }
   }
 
@@ -586,51 +591,55 @@ export function buildTempleArena(
   const floorTex = createJungleMeadowTexture(theme, maxAnisotropy, isRescue);
   disposables.push(stoneBump, floorTex);
 
-  // Exact 4:3 unlit sunlit jungle meadow surface so artwork renders crisp, rich & completely haze-free!
-  const floorGeo = new THREE.BoxGeometry(28.0, 1.0, 21.0);
+  // Dynamic 4:3 sunlit jungle meadow PlaneGeometry scaled via cover math to ALWAYS fill 100% of any viewport!
+  const BASE_BG_W = 28.0;
+  const BASE_BG_H = 21.0;
+  const BG_ASPECT = BASE_BG_W / BASE_BG_H;
+  const floorGeo = new THREE.PlaneGeometry(BASE_BG_W, BASE_BG_H);
   const floorMat = new THREE.MeshBasicMaterial({
     map: floorTex,
     toneMapped: false,
+    depthWrite: true,
   });
   const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-  floorMesh.position.set(0, -0.5, -1.2);
+  floorMesh.rotation.x = -Math.PI / 2;
+  floorMesh.position.set(0, -0.04, 0);
+  floorMesh.renderOrder = -2;
   group.add(floorMesh);
   disposables.push(floorGeo, floorMat);
 
-  // Outer lush deep jungle canopy expanse extending seamlessly on ultrawide displays
-  const outerGeo = new THREE.PlaneGeometry(180, 160);
+  // Outer lush deep jungle canopy fallback far below plane
+  const outerGeo = new THREE.PlaneGeometry(240, 220);
   const outerMat = new THREE.MeshBasicMaterial({
     color: theme.bgHex,
     toneMapped: false,
   });
   const outerFloor = new THREE.Mesh(outerGeo, outerMat);
   outerFloor.rotation.x = -Math.PI / 2;
-  outerFloor.position.y = -1.02;
+  outerFloor.position.y = -0.8;
   group.add(outerFloor);
   disposables.push(outerGeo, outerMat);
 
-  // Crisp deep-contrast track rail bed under plump jewel marbles
-  const curbGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.22, 0.025);
+  // Crisp deep-contrast track rail bed clearly visible above meadow surface under plump jewel marbles
+  const curbGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.24, 0.04);
   const curbMat = new THREE.MeshBasicMaterial({
-    color: 0x1a3817,
+    color: 0x163313,
     toneMapped: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -1,
-    polygonOffsetUnits: -1,
+    side: THREE.DoubleSide,
   });
   const curbMesh = new THREE.Mesh(curbGeo, curbMat);
+  curbMesh.renderOrder = -1;
   group.add(curbMesh);
   disposables.push(curbGeo, curbMat);
 
-  const grooveGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.08, 0.048);
+  const grooveGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.08, 0.065);
   const grooveMat = new THREE.MeshBasicMaterial({
-    color: 0x0c1a0c,
+    color: 0x0a170a,
     toneMapped: false,
-    polygonOffset: true,
-    polygonOffsetFactor: -2,
-    polygonOffsetUnits: -2,
+    side: THREE.DoubleSide,
   });
   const grooveMesh = new THREE.Mesh(grooveGeo, grooveMat);
+  grooveMesh.renderOrder = 0;
   group.add(grooveMesh);
   disposables.push(grooveGeo, grooveMat);
 
@@ -704,6 +713,23 @@ export function buildTempleArena(
     rivetsMesh,
     rivetCount,
     disposables,
+    fitBackground(centerX: number, centerZ: number, viewW: number, viewH: number) {
+      // Exact CSS object-fit: cover math with slight bleed margin so zero green bars ever appear!
+      const bleed = 1.06;
+      const targetW = viewW * bleed;
+      const targetH = viewH * bleed;
+      let coverW: number;
+      let coverH: number;
+      if (targetW / Math.max(0.01, targetH) > BG_ASPECT) {
+        coverW = targetW;
+        coverH = targetW / BG_ASPECT;
+      } else {
+        coverH = targetH;
+        coverW = targetH * BG_ASPECT;
+      }
+      floorMesh.position.set(centerX, -0.04, centerZ);
+      floorMesh.scale.set(coverW / BASE_BG_W, coverH / BASE_BG_H, 1);
+    },
     updateArena(elapsed: number, danger: number) {
       const warn = THREE.MathUtils.clamp((danger - 0.58) / 0.42, 0, 1);
       for (let i = 0; i < rivetCount; i++) {
