@@ -10,6 +10,7 @@ import {
   createRopesSpriteTexture,
   createScarabMedallionTexture,
   createStoneBumpTexture,
+  createStraightRopesSpriteTexture,
   createWoodFrameTexture,
 } from './textures';
 
@@ -341,6 +342,7 @@ export function buildRescueTrap(
 
   const boulderTex = createBoulderSpriteTexture();
   const ropesTex = createRopesSpriteTexture();
+  const straightRopesTex = createStraightRopesSpriteTexture();
   const bladeTex = createBladeTexture();
   const woodTex = createWoodFrameTexture();
   const woodMat = new THREE.MeshStandardMaterial({
@@ -353,7 +355,7 @@ export function buildRescueTrap(
     color: 0x3b2416,
     roughness: 0.9,
   });
-  disposables.push(boulderTex, ropesTex, bladeTex, woodTex, woodMat, woodDarkMat);
+  disposables.push(boulderTex, ropesTex, straightRopesTex, bladeTex, woodTex, woodMat, woodDarkMat);
 
   // Beveled U-shaped wooden rescue chamber matching the reference screenshot!
   const chamber = new THREE.Group();
@@ -452,14 +454,24 @@ export function buildRescueTrap(
   ropesLower.rotation.x = -Math.PI / 2;
   ropeGroup.add(ropesLower);
 
-  // Seamless vertical rope continuation strips stretching off the top edge even on tall portrait phones!
-  for (let ri = 1; ri <= 6; ri++) {
-    const seg = new THREE.Mesh(ropesPlaneGeo, ropesPlaneMat);
+  // Seamless knot-free straight vertical rope continuation rising cleanly off the top edge of any viewport!
+  const straightGeo = new THREE.PlaneGeometry(4.6, 2.2);
+  const straightMat = new THREE.MeshBasicMaterial({
+    map: straightRopesTex,
+    transparent: true,
+    alphaTest: 0.14,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+  });
+  for (let ri = 0; ri < 4; ri++) {
+    const seg = new THREE.Mesh(straightGeo, straightMat);
     seg.rotation.x = -Math.PI / 2;
-    seg.position.set(0, 0, -2.55 * ri);
+    // Flip alternate strips so slight natural rope lean joins seamlessly with zero step
+    if (ri % 2 === 1) seg.scale.y = -1;
+    seg.position.set(0, -0.002 * ri, -2.18 - ri * 2.1);
     ropeGroup.add(seg);
   }
-  disposables.push(ropesPlaneGeo, ropesPlaneMat);
+  disposables.push(ropesPlaneGeo, ropesPlaneMat, straightGeo, straightMat);
 
   // Subtle amber frayed-rope target glow right on the right braided rope!
   const knotGlow = new THREE.Mesh(
@@ -620,10 +632,10 @@ export function buildTempleArena(
   group.add(outerFloor);
   disposables.push(outerGeo, outerMat);
 
-  // Crisp deep-contrast track rail bed clearly visible above meadow surface under plump jewel marbles
-  const curbGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.24, 0.04);
+  // Rich mossy forest track rail bed matching the sunlit jungle palette (marbles pop cleanly without stark black lines)
+  const curbGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.18, 0.04);
   const curbMat = new THREE.MeshBasicMaterial({
-    color: 0x163313,
+    color: 0x2c6626,
     toneMapped: false,
     side: THREE.DoubleSide,
   });
@@ -632,9 +644,9 @@ export function buildTempleArena(
   group.add(curbMesh);
   disposables.push(curbGeo, curbMat);
 
-  const grooveGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.08, 0.065);
+  const grooveGeo = buildTrackChannelGeometry(lut, BALL_RADIUS + 0.05, 0.065);
   const grooveMat = new THREE.MeshBasicMaterial({
-    color: 0x0a170a,
+    color: 0x173617,
     toneMapped: false,
     side: THREE.DoubleSide,
   });
@@ -643,9 +655,9 @@ export function buildTempleArena(
   group.add(grooveMesh);
   disposables.push(grooveGeo, grooveMat);
 
-  // Subtle gold/amber danger indicator rivets along last 35% of the track
+  // Subtle gold/amber danger indicator rivets tucked cleanly along the outer rim of the final 32%
   const rivetCount = 30;
-  const rivetGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.08, 8);
+  const rivetGeo = new THREE.CylinderGeometry(0.085, 0.105, 0.075, 8);
   const rivetMat = new THREE.MeshStandardMaterial({
     color: theme.goldColor,
     emissive: 0xff5a00,
@@ -659,12 +671,12 @@ export function buildTempleArena(
   const rPos = new THREE.Vector3();
   const rTan = new THREE.Vector3();
   for (let i = 0; i < rivetCount; i++) {
-    const t = 0.65 + (i / (rivetCount - 1)) * 0.32;
+    const t = 0.68 + (i / (rivetCount - 1)) * 0.3;
     lut.sampleAt(t * lut.length, rPos, rTan);
     const nx = -rTan.z;
     const nz = rTan.x;
     const sideSign = i % 2 === 0 ? 1 : -1;
-    dummy.position.set(rPos.x + nx * sideSign * (BALL_RADIUS + 0.32), 0.08, rPos.z + nz * sideSign * (BALL_RADIUS + 0.32));
+    dummy.position.set(rPos.x + nx * sideSign * (BALL_RADIUS + 0.14), 0.08, rPos.z + nz * sideSign * (BALL_RADIUS + 0.14));
     dummy.scale.setScalar(1);
     dummy.updateMatrix();
     rivetsMesh.setMatrixAt(i, dummy.matrix);

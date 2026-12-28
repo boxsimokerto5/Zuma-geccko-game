@@ -402,26 +402,27 @@ export class ZumaEngine {
     const tanHalfV = Math.tan(vFovRad * 0.5);
     const tanHalfH = tanHalfV * aspect;
 
-    // Fit track tightly edge-to-edge so the meadow & plump large marbles fill the whole viewport
-    const worldW = this.levelDef.isRescue ? 22.6 : 22.2;
-    const worldH = this.levelDef.isRescue ? 16.0 : 16.2;
+    // Fit taller vertical Rescue track cleanly on both portrait phones & wide desktops
+    const worldW = this.levelDef.isRescue ? 22.0 : 22.2;
+    const worldH = this.levelDef.isRescue ? 27.6 : 16.6;
     const distByH = (worldH * 0.5) / tanHalfV;
     const distByW = (worldW * 0.5) / Math.max(0.18, tanHalfH);
     const camY = Math.max(distByH, distByW) * 0.96;
 
-    // Subtle overhead angle keeps marbles big, round, and crisp with minimal empty border
-    const tiltZ = aspect < 1.2 ? camY * 0.14 : camY * 0.18;
+    // Slight overhead angle keeps plump marbles round and centered cleanly between top HUD and bottom controls
+    const tiltZ = aspect < 1.2 ? camY * 0.11 : camY * 0.15;
+    const centerZ = this.levelDef.isRescue ? -0.8 : -0.12;
 
     if (this.phase === 'TITLE') {
-      const swayX = Math.sin(elapsed * 0.28) * 1.4;
-      const swayZ = Math.cos(elapsed * 0.22) * 0.8;
-      this.camera.position.set(swayX, camY * 0.99, tiltZ + swayZ);
-      this.camera.lookAt(0, 0, -0.15);
+      const swayX = Math.sin(elapsed * 0.28) * 1.2;
+      const swayZ = Math.cos(elapsed * 0.22) * 0.6;
+      this.camera.position.set(swayX, camY * 0.99, centerZ + tiltZ + swayZ);
+      this.camera.lookAt(0, 0, centerZ);
     } else {
       const sx = this.shakeIntensity > 0 ? (Math.random() - 0.5) * this.shakeIntensity : 0;
       const sz = this.shakeIntensity > 0 ? (Math.random() - 0.5) * this.shakeIntensity : 0;
-      this.camera.position.set(sx, camY, tiltZ + sz);
-      this.camera.lookAt(sx * 0.2, 0, -0.12 + sz * 0.2);
+      this.camera.position.set(sx, camY, centerZ + tiltZ + sz);
+      this.camera.lookAt(sx * 0.2, 0, centerZ + sz * 0.2);
     }
     this.camera.updateMatrixWorld();
     this.syncArenaBackgroundCover();
@@ -584,8 +585,8 @@ export class ZumaEngine {
     this.introRemaining = isTitlePreview ? 18 : this.levelDef.initialBurst + loopRound * 2;
 
     if (isTitlePreview) {
-      // Pre-populate a rich, tight colorful stream wrapping around the L/U track for the Title Screen
-      const previewCount = this.levelDef.isRescue ? 24 : 24;
+      // Pre-populate a rich, long colorful stream filling the tall serpentine Rescue track on the Title Screen
+      const previewCount = this.levelDef.isRescue ? 46 : 30;
       for (let i = 0; i < previewCount; i++) {
         const s = 1.6 + i * BALL_DIAMETER;
         if (s >= this.lut.length - 3.0) break;

@@ -898,6 +898,15 @@ export function createRopesSpriteTexture(): THREE.CanvasTexture {
   return attachSpriteImage(tex, ASSET_URLS.boulderRopes, 'green', { y0: 0.0, y1: 0.43 });
 }
 
+// Pure knot-free vertical braided ropes slice so upward extensions never repeat the boulder knot
+export function createStraightRopesSpriteTexture(): THREE.CanvasTexture {
+  const fallback = document.createElement('canvas');
+  fallback.width = 256;
+  fallback.height = 128;
+  const tex = configureColorTexture(fallback, 8);
+  return attachSpriteImage(tex, ASSET_URLS.boulderRopes, 'green', { y0: 0.01, y1: 0.31 });
+}
+
 // Braided twisted golden hemp rope texture
 export function createRopeTexture(): THREE.CanvasTexture {
   const w = 128;
