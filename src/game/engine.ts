@@ -153,7 +153,11 @@ export class ZumaEngine {
   private levelIndex = 0;
   private stageNumber = 0;
   private levelDef: LevelDef = RESCUE_LEVELS[0];
-  private lut: TrackLUT = createTrackLUT(RESCUE_LEVELS[0].controlPoints);
+  private lut: TrackLUT = createTrackLUT(
+    RESCUE_LEVELS[0].controlPoints,
+    RESCUE_LEVELS[0].pathStyle ?? 'angular',
+    RESCUE_LEVELS[0].cornerRadius ?? 1.35,
+  );
   private phase: GamePhase = 'TITLE';
   private mode: GameMode = 'rescue';
   private difficulty: DifficultyId = 'medium';
@@ -466,7 +470,11 @@ export class ZumaEngine {
     this.stageNumber = index;
     this.levelIndex = index % activeLevels.length;
     this.levelDef = activeLevels[this.levelIndex];
-    this.lut = createTrackLUT(this.levelDef.controlPoints);
+    this.lut = createTrackLUT(
+      this.levelDef.controlPoints,
+      this.levelDef.pathStyle ?? 'angular',
+      this.levelDef.cornerRadius ?? 1.35,
+    );
 
     const theme = this.levelDef.theme;
     this.scene.background = new THREE.Color(theme.bgHex);

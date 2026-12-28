@@ -18,6 +18,8 @@ export interface LevelDef {
   isRescue?: boolean;
   chamberPos?: [number, number]; // x, z center of the wooden rescue chamber
   ropePos?: [number, number]; // x, z where the blade meets the boulder rope
+  pathStyle?: 'angular' | 'smooth';
+  cornerRadius?: number;
 }
 
 export const JUNGLE_THEMES: Record<string, TempleTheme> = {
@@ -143,43 +145,33 @@ export const JUNGLE_THEMES: Record<string, TempleTheme> = {
   },
 };
 
-// Classic winding jungle tracks (modeled cleanly after Screenshot 2!)
+// Classic winding jungle tracks — every stage has a distinct angular zig-zag, serpentine, or maze layout!
 export const LEVELS: LevelDef[] = [
   {
     id: 'meadow-classic',
     name: 'Padang Hijau',
     theme: JUNGLE_THEMES.meadow,
-    frogPos: [-0.2, 0.2],
-    // Vertical-friendly concentric loop winding gracefully around the golden scarab!
+    frogPos: [0.0, 0.2],
+    pathStyle: 'angular',
+    cornerRadius: 1.45,
+    // Crisp rectangular square-spiral winding inward around the golden scarab!
     controlPoints: [
-      [8.2, -5.8],
-      [9.4, -2.0],
-      [9.6, 2.8],
-      [8.2, 6.2],
-      [3.8, 7.0],
-      [-1.8, 6.8],
-      [-6.8, 6.0],
-      [-9.5, 2.8],
-      [-9.5, -2.4],
-      [-7.2, -6.2],
-      [-2.0, -6.9],
-      [3.5, -6.2],
-      [6.2, -3.2],
-      [6.2, 1.4],
-      [4.2, 4.4],
-      [-0.8, 4.8],
-      [-5.2, 3.8],
-      [-6.6, 0.2],
-      [-5.8, -3.8],
-      [-2.2, -4.6],
-      [2.2, -3.8],
-      [3.6, -1.0],
+      [9.6, -6.4],
+      [9.6, 6.6],
+      [-9.6, 6.6],
+      [-9.6, -6.4],
+      [6.4, -6.4],
+      [6.4, 3.8],
+      [-6.4, 3.8],
+      [-6.4, -3.6],
+      [3.4, -3.6],
+      [3.4, -0.4],
     ],
     coinSpots: [
-      [-8.0, -5.8],
-      [7.8, 5.8],
-      [-3.5, 2.2],
-      [2.8, 2.0],
+      [-8.0, -5.0],
+      [8.0, 5.0],
+      [-4.8, 2.2],
+      [4.6, 2.0],
     ],
     baseSpeed: 1.45,
     introSpeed: 11.2,
@@ -193,32 +185,27 @@ export const LEVELS: LevelDef[] = [
     id: 'sunny-grove',
     name: 'Rimba Cahaya',
     theme: JUNGLE_THEMES.sunnyGrove,
-    frogPos: [0, 0.3],
+    frogPos: [0.0, 3.2],
+    pathStyle: 'angular',
+    cornerRadius: 1.35,
+    // Wide horizontal S-serpentine zig-zagging across the ancient mossy pillars!
     controlPoints: [
-      [-9.4, -5.8],
-      [-4.2, -6.6],
-      [2.0, -6.6],
-      [7.6, -5.4],
-      [9.8, -1.6],
-      [9.2, 3.2],
-      [6.2, 6.6],
-      [0.6, 7.0],
-      [-5.2, 6.2],
-      [-9.2, 3.4],
-      [-9.2, -0.8],
-      [-6.2, -3.5],
-      [-1.0, -3.9],
-      [4.4, -3.2],
-      [6.5, -0.2],
-      [5.2, 3.0],
-      [0.8, 4.1],
-      [-3.8, 3.4],
+      [-9.6, -6.6],
+      [9.6, -6.6],
+      [9.6, -3.6],
+      [-9.6, -3.6],
+      [-9.6, -0.6],
+      [9.6, -0.6],
+      [9.6, 3.6],
+      [5.6, 3.6],
+      [5.6, 6.6],
+      [-5.6, 6.6],
     ],
     coinSpots: [
-      [8.6, -4.8],
-      [-8.6, 5.2],
-      [3.8, -1.4],
-      [-3.6, 0.8],
+      [7.6, -5.1],
+      [-7.6, -2.1],
+      [7.6, 1.5],
+      [-3.2, 5.1],
     ],
     baseSpeed: 1.62,
     introSpeed: 12.0,
@@ -232,33 +219,28 @@ export const LEVELS: LevelDef[] = [
     id: 'orchid-valley',
     name: 'Lembah Anggrek',
     theme: JUNGLE_THEMES.orchid,
-    frogPos: [0, 0.1],
+    frogPos: [0.0, 0.2],
+    pathStyle: 'angular',
+    cornerRadius: 1.35,
+    // Twin-wing vertical zig-zag snaking up & down beside the turquoise pools!
     controlPoints: [
-      [9.5, 5.4],
-      [9.6, 0.2],
-      [8.8, -4.8],
-      [4.6, -6.8],
-      [-1.6, -6.8],
-      [-7.4, -5.6],
-      [-9.8, -1.6],
-      [-9.2, 3.6],
-      [-5.8, 6.6],
-      [0.2, 7.0],
-      [5.4, 5.2],
-      [6.8, 1.4],
-      [5.8, -2.6],
-      [2.0, -4.3],
-      [-2.8, -4.0],
-      [-6.0, -1.8],
-      [-6.2, 2.0],
-      [-3.0, 4.2],
-      [1.8, 4.0],
+      [-9.6, 6.4],
+      [-9.6, -6.6],
+      [-6.2, -6.6],
+      [-6.2, 4.0],
+      [-3.6, 4.0],
+      [-3.6, 6.6],
+      [9.6, 6.6],
+      [9.6, -6.6],
+      [6.2, -6.6],
+      [6.2, 3.8],
+      [3.6, 3.8],
     ],
     coinSpots: [
-      [-8.8, -5.2],
-      [8.2, 6.0],
-      [-3.0, 1.0],
-      [3.0, -1.0],
+      [-7.9, -2.8],
+      [-4.8, 5.2],
+      [7.9, -2.8],
+      [3.8, 1.6],
     ],
     baseSpeed: 1.78,
     introSpeed: 12.6,
@@ -272,33 +254,30 @@ export const LEVELS: LevelDef[] = [
     id: 'golden-glade',
     name: 'Taman Emas',
     theme: JUNGLE_THEMES.goldenGlade,
-    frogPos: [0, 0.2],
+    frogPos: [-1.0, 0.2],
+    pathStyle: 'angular',
+    cornerRadius: 1.3,
+    // Stepped temple key-maze zig-zagging cleanly around golden ruins!
     controlPoints: [
-      [-9.6, 5.6],
-      [-5.0, 6.8],
-      [1.2, 6.8],
-      [7.0, 5.8],
-      [9.8, 2.0],
-      [9.6, -3.2],
-      [6.4, -6.6],
-      [0.4, -7.0],
-      [-5.8, -6.4],
-      [-9.6, -3.0],
-      [-9.2, 1.4],
-      [-5.8, 3.9],
-      [-0.4, 4.2],
-      [4.8, 3.2],
-      [6.8, -0.4],
-      [5.2, -3.8],
-      [0.4, -4.4],
-      [-4.2, -3.4],
-      [-6.0, -0.2],
+      [9.6, -6.4],
+      [9.6, 6.4],
+      [3.2, 6.4],
+      [3.2, 3.8],
+      [6.8, 3.8],
+      [6.8, -3.6],
+      [3.0, -3.6],
+      [3.0, -6.4],
+      [-9.6, -6.4],
+      [-9.6, 6.4],
+      [-5.8, 6.4],
+      [-5.8, -3.2],
+      [-3.8, -3.2],
     ],
     coinSpots: [
-      [8.8, -5.8],
-      [-8.8, 5.8],
-      [3.2, 1.2],
-      [-3.2, -1.2],
+      [8.2, 0.2],
+      [4.8, 5.1],
+      [-7.7, 0.8],
+      [-4.8, -4.8],
     ],
     baseSpeed: 1.94,
     introSpeed: 13.0,
@@ -312,32 +291,35 @@ export const LEVELS: LevelDef[] = [
     id: 'bamboo-forest',
     name: 'Hutan Bambu',
     theme: JUNGLE_THEMES.bamboo,
-    frogPos: [0.2, 0.0],
+    frogPos: [0.0, -0.1],
+    pathStyle: 'angular',
+    cornerRadius: 1.25,
+    // Sharp double-bracket corridor winding cleanly through emerald bamboo!
     controlPoints: [
-      [9.4, -5.6],
-      [4.6, -6.8],
-      [-1.4, -6.8],
-      [-7.2, -5.6],
-      [-9.8, -1.8],
-      [-9.6, 3.2],
-      [-6.4, 6.6],
-      [-0.6, 7.0],
-      [5.4, 6.2],
-      [9.4, 3.0],
-      [9.4, -1.0],
+      [-9.8, -5.6],
+      [-6.0, -5.6],
+      [-6.0, -6.8],
+      [6.0, -6.8],
+      [6.0, -5.6],
+      [9.8, -5.6],
+      [9.8, 5.8],
+      [6.0, 5.8],
+      [6.0, 6.8],
+      [-6.0, 6.8],
+      [-6.0, 5.8],
+      [-9.8, 5.8],
+      [-9.8, 1.4],
+      [-6.4, 1.4],
+      [-6.4, -3.6],
       [6.4, -3.6],
-      [1.2, -4.0],
-      [-4.2, -3.4],
-      [-6.6, -0.4],
-      [-5.2, 3.2],
-      [-0.6, 4.2],
-      [4.2, 3.0],
+      [6.4, 3.4],
+      [-2.8, 3.4],
     ],
     coinSpots: [
-      [-8.8, -5.8],
-      [8.8, 5.6],
-      [-3.6, 1.0],
-      [3.8, -1.2],
+      [-7.8, -2.6],
+      [7.8, 2.6],
+      [0.2, -5.2],
+      [0.2, 5.1],
     ],
     baseSpeed: 2.1,
     introSpeed: 13.5,
@@ -351,34 +333,34 @@ export const LEVELS: LevelDef[] = [
     id: 'scarab-peak',
     name: 'Puncak Scarab',
     theme: JUNGLE_THEMES.sunTemple,
-    frogPos: [0, 0.15],
+    frogPos: [0.0, 0.2],
+    pathStyle: 'angular',
+    cornerRadius: 1.25,
+    // Grand Egyptian key-pattern oasis labyrinth!
     controlPoints: [
-      [-9.6, -5.4],
-      [-9.8, 0.2],
-      [-8.4, 5.4],
-      [-3.8, 7.0],
-      [2.2, 7.0],
-      [7.8, 5.6],
-      [10.0, 1.2],
-      [9.2, -4.0],
-      [5.2, -6.8],
-      [-1.0, -6.8],
-      [-6.4, -5.2],
-      [-7.0, -1.2],
-      [-5.8, 2.8],
-      [-1.6, 4.4],
+      [-9.8, 6.6],
+      [-6.2, 6.6],
+      [-6.2, 3.8],
+      [-9.8, 3.8],
+      [-9.8, -6.6],
+      [9.8, -6.6],
+      [9.8, -3.4],
+      [6.2, -3.4],
+      [6.2, 3.8],
+      [9.8, 3.8],
+      [9.8, 6.6],
+      [-2.8, 6.6],
+      [-2.8, 4.0],
       [3.4, 4.0],
-      [6.4, 1.6],
-      [6.0, -2.4],
-      [2.4, -4.2],
-      [-2.2, -3.8],
-      [-3.8, -1.0],
+      [3.4, -3.6],
+      [-3.4, -3.6],
+      [-3.4, 0.6],
     ],
     coinSpots: [
-      [8.8, -5.6],
-      [-8.6, 5.6],
-      [2.4, 1.4],
-      [-2.4, -1.4],
+      [-8.0, 5.2],
+      [8.0, -5.0],
+      [8.0, 5.2],
+      [-4.8, -1.2],
     ],
     baseSpeed: 2.25,
     introSpeed: 14.0,
@@ -390,32 +372,25 @@ export const LEVELS: LevelDef[] = [
   },
 ];
 
-// Dedicated Rescue / Adventure Mode stages inspired directly by Screenshot 1!
-// The explorer stands in a wooden frame on the left while a heavy boulder hangs
-// from a rope stretching straight up to the top rail. The front marble carries a
-// gleaming steel knife blade racing toward the rope!
+// Dedicated Rescue / Adventure Mode stages — each level has its own UNIQUE illustrated jungle world
+// and distinct angular zig-zag / L-turn / serpentine route ending straight at the frayed rope!
 export const RESCUE_LEVELS: LevelDef[] = [
   {
     id: 'rescue-1',
-    name: 'Jebakan Batu I',
+    name: 'Padang Batu I',
     theme: JUNGLE_THEMES.meadow,
-    frogPos: [3.4, -0.35],
+    frogPos: [3.2, -0.3],
     chamberPos: [-5.6, 0.35],
     ropePos: [-5.6, -6.8],
     isRescue: true,
+    pathStyle: 'angular',
+    cornerRadius: 1.4,
+    // Iconic crisp L/U perimeter matching the reference screenshot!
     controlPoints: [
-      [-10.2, 6.2],
-      [-5.6, 6.8],
-      [-0.4, 6.8],
-      [5.2, 6.8],
-      [9.0, 6.6],
-      [9.8, 4.6],
-      [9.8, 0.6],
-      [9.8, -3.4],
-      [9.6, -6.2],
-      [6.8, -6.8],
-      [2.2, -6.8],
-      [-2.5, -6.8], // Blade tip meets the frayed rope right here!
+      [-10.4, 6.8],
+      [9.8, 6.8],
+      [9.8, -6.8],
+      [-2.5, -6.8],
     ],
     coinSpots: [
       [7.4, -3.6],
@@ -432,30 +407,33 @@ export const RESCUE_LEVELS: LevelDef[] = [
   },
   {
     id: 'rescue-2',
-    name: 'Jebakan Batu II',
+    name: 'Rimba Tangga',
     theme: JUNGLE_THEMES.sunnyGrove,
-    frogPos: [3.3, -0.35],
+    frogPos: [2.6, -0.2],
     chamberPos: [-5.6, 0.35],
     ropePos: [-5.6, -6.8],
     isRescue: true,
+    pathStyle: 'angular',
+    cornerRadius: 1.25,
+    // Stepped angular staircase weaving through the mossy temple pillars!
     controlPoints: [
-      [-10.2, 6.2],
-      [-5.6, 6.8],
-      [-0.2, 6.8],
-      [5.6, 6.8],
-      [9.2, 6.6],
-      [9.8, 4.4],
-      [9.8, 0.2],
-      [9.8, -3.6],
-      [9.4, -6.3],
-      [6.4, -6.8],
-      [1.8, -6.8],
+      [-10.4, 6.8],
+      [-2.0, 6.8],
+      [-2.0, 5.0],
+      [4.8, 5.0],
+      [4.8, 6.8],
+      [9.9, 6.8],
+      [9.9, 1.8],
+      [7.5, 1.8],
+      [7.5, -2.2],
+      [9.9, -2.2],
+      [9.9, -6.8],
       [-2.5, -6.8],
     ],
     coinSpots: [
-      [7.4, -3.4],
-      [7.0, 4.2],
-      [-0.6, 4.6],
+      [8.6, 4.2],
+      [6.2, 0.2],
+      [8.6, -4.5],
     ],
     baseSpeed: 1.22,
     introSpeed: 10.2,
@@ -467,30 +445,31 @@ export const RESCUE_LEVELS: LevelDef[] = [
   },
   {
     id: 'rescue-3',
-    name: 'Jebakan Anggrek',
+    name: 'Lembah Anggrek',
     theme: JUNGLE_THEMES.orchid,
-    frogPos: [3.2, -0.35],
+    frogPos: [2.0, -0.4],
     chamberPos: [-5.6, 0.35],
     ropePos: [-5.6, -6.8],
     isRescue: true,
+    pathStyle: 'angular',
+    cornerRadius: 1.2,
+    // Serpentine double S-bend climbing up the orchid sanctuary!
     controlPoints: [
-      [-10.2, 6.1],
-      [-5.2, 6.8],
-      [0.4, 6.8],
-      [6.2, 6.8],
-      [9.4, 6.2],
-      [9.9, 3.6],
-      [9.9, -1.0],
-      [9.7, -4.6],
-      [8.8, -6.5],
-      [5.2, -6.8],
-      [1.0, -6.8],
+      [-10.4, 6.8],
+      [9.8, 6.8],
+      [9.8, 3.8],
+      [6.4, 3.8],
+      [6.4, 0.8],
+      [9.8, 0.8],
+      [9.8, -2.6],
+      [6.4, -2.6],
+      [6.4, -6.8],
       [-2.5, -6.8],
     ],
     coinSpots: [
-      [7.2, 4.2],
-      [7.2, -3.8],
-      [-0.6, 4.5],
+      [7.8, 5.2],
+      [7.8, -1.0],
+      [-0.6, 4.8],
     ],
     baseSpeed: 1.38,
     introSpeed: 10.8,
@@ -502,30 +481,33 @@ export const RESCUE_LEVELS: LevelDef[] = [
   },
   {
     id: 'rescue-4',
-    name: 'Tali Emas',
+    name: 'Taman Emas',
     theme: JUNGLE_THEMES.goldenGlade,
-    frogPos: [3.2, -0.35],
+    frogPos: [1.6, 0.0],
     chamberPos: [-5.6, 0.35],
     ropePos: [-5.6, -6.8],
     isRescue: true,
+    pathStyle: 'angular',
+    cornerRadius: 1.15,
+    // Grand zig-zag golden glade corridor!
     controlPoints: [
-      [-10.2, 6.2],
-      [-5.2, 6.8],
-      [0.2, 6.8],
-      [5.8, 6.8],
-      [9.2, 6.4],
-      [9.9, 3.8],
-      [9.9, -0.6],
-      [9.8, -4.2],
-      [9.0, -6.4],
-      [5.6, -6.8],
-      [1.2, -6.8],
+      [-10.4, 6.8],
+      [-1.8, 6.8],
+      [-1.8, 5.2],
+      [9.8, 5.2],
+      [9.8, 2.4],
+      [6.2, 2.4],
+      [6.2, -0.6],
+      [9.8, -0.6],
+      [9.8, -3.6],
+      [5.8, -3.6],
+      [5.8, -6.8],
       [-2.5, -6.8],
     ],
     coinSpots: [
-      [7.2, 4.0],
-      [7.0, -3.6],
-      [-0.8, 4.6],
+      [7.8, 3.8],
+      [7.8, -2.0],
+      [-0.6, 4.6],
     ],
     baseSpeed: 1.54,
     introSpeed: 11.4,
@@ -535,10 +517,84 @@ export const RESCUE_LEVELS: LevelDef[] = [
     initialBurst: 22,
     powerUpChance: 0.11,
   },
+  {
+    id: 'rescue-5',
+    name: 'Hutan Bambu',
+    theme: JUNGLE_THEMES.bamboo,
+    frogPos: [1.8, 0.0],
+    chamberPos: [-5.6, 0.35],
+    ropePos: [-5.6, -6.8],
+    isRescue: true,
+    pathStyle: 'angular',
+    cornerRadius: 1.15,
+    // Tight stepped switchback corridor inside the emerald bamboo grove!
+    controlPoints: [
+      [-10.4, 6.8],
+      [4.2, 6.8],
+      [4.2, 4.8],
+      [9.8, 4.8],
+      [9.8, 1.4],
+      [6.4, 1.4],
+      [6.4, -1.8],
+      [9.8, -1.8],
+      [9.8, -6.8],
+      [-2.5, -6.8],
+    ],
+    coinSpots: [
+      [6.8, 3.2],
+      [7.8, -4.4],
+      [-0.2, 4.8],
+    ],
+    baseSpeed: 1.66,
+    introSpeed: 11.8,
+    colorsCount: 5,
+    targetScore: 2150,
+    targetMarbles: 54,
+    initialBurst: 24,
+    powerUpChance: 0.11,
+  },
+  {
+    id: 'rescue-6',
+    name: 'Kuil Scarab',
+    theme: JUNGLE_THEMES.sunTemple,
+    frogPos: [1.6, -0.1],
+    chamberPos: [-5.6, 0.35],
+    ropePos: [-5.6, -6.8],
+    isRescue: true,
+    pathStyle: 'angular',
+    cornerRadius: 1.15,
+    // Ornate oasis key-turn track wrapping up to the hanging boulder rope!
+    controlPoints: [
+      [-10.4, 6.8],
+      [9.8, 6.8],
+      [9.8, 4.2],
+      [5.8, 4.2],
+      [5.8, 1.2],
+      [9.8, 1.2],
+      [9.8, -2.0],
+      [5.8, -2.0],
+      [5.8, -4.8],
+      [9.8, -4.8],
+      [9.8, -6.8],
+      [-2.5, -6.8],
+    ],
+    coinSpots: [
+      [7.8, 5.5],
+      [7.8, -0.4],
+      [7.8, -5.8],
+    ],
+    baseSpeed: 1.78,
+    introSpeed: 12.2,
+    colorsCount: 5,
+    targetScore: 2500,
+    targetMarbles: 60,
+    initialBurst: 26,
+    powerUpChance: 0.115,
+  },
 ];
 
 export interface TrackLUT {
-  curve: THREE.CatmullRomCurve3;
+  curve: THREE.Curve<THREE.Vector3>;
   length: number;
   samples: number;
   points: THREE.Vector3[];
@@ -547,28 +603,120 @@ export interface TrackLUT {
   sampleAt(dist: number, outPos: THREE.Vector3, outTan?: THREE.Vector3): void;
 }
 
-export function createTrackLUT(controlPoints: [number, number][]): TrackLUT {
+function buildRoundedPolylineCurve(
+  controlPoints: [number, number][],
+  cornerRadius = 1.3,
+): THREE.CurvePath<THREE.Vector3> {
+  const path = new THREE.CurvePath<THREE.Vector3>();
+  const pts = controlPoints.map(([x, z]) => new THREE.Vector3(x, 0, z));
+  if (pts.length < 2) {
+    return path;
+  }
+
+  let cursor = pts[0].clone();
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i];
+    const next = pts[i + 1];
+    const inVec = new THREE.Vector3().subVectors(p, cursor);
+    const outVec = new THREE.Vector3().subVectors(next, p);
+    const lenIn = inVec.length();
+    const lenOut = outVec.length();
+
+    if (lenIn < 0.05 || lenOut < 0.05) {
+      continue;
+    }
+
+    const dirIn = inVec.clone().divideScalar(lenIn);
+    const dirOut = outVec.clone().divideScalar(lenOut);
+    const r = Math.min(cornerRadius, lenIn * 0.44, lenOut * 0.44);
+
+    const cStart = p.clone().addScaledVector(dirIn, -r);
+    const cEnd = p.clone().addScaledVector(dirOut, r);
+
+    if (cursor.distanceTo(cStart) > 0.01) {
+      path.add(new THREE.LineCurve3(cursor.clone(), cStart));
+    }
+    path.add(new THREE.QuadraticBezierCurve3(cStart, p.clone(), cEnd));
+    cursor = cEnd;
+  }
+
+  const last = pts[pts.length - 1];
+  if (cursor.distanceTo(last) > 0.01) {
+    path.add(new THREE.LineCurve3(cursor.clone(), last.clone()));
+  }
+
+  return path;
+}
+
+// Guaranteed uniform arc-length resampling so marbles move smoothly at constant speed through straight runs & sharp corners!
+export function createTrackLUT(
+  controlPoints: [number, number][],
+  pathStyle: 'angular' | 'smooth' = 'angular',
+  cornerRadius = 1.35,
+): TrackLUT {
   const vectors = controlPoints.map(([x, z]) => new THREE.Vector3(x, 0, z));
-  const curve = new THREE.CatmullRomCurve3(vectors, false, 'catmullrom', 0.45);
+  const curve: THREE.Curve<THREE.Vector3> =
+    pathStyle === 'angular'
+      ? buildRoundedPolylineCurve(controlPoints, cornerRadius)
+      : new THREE.CatmullRomCurve3(vectors, false, 'catmullrom', 0.45);
+
+  const rawSteps = 1200;
+  const rawPts: THREE.Vector3[] = [];
+  const rawDist: number[] = [0];
+  let total = 0;
+
+  if (curve instanceof THREE.CurvePath) {
+    const curves = curve.curves;
+    const lengths = curve.getCurveLengths();
+    total = lengths.length > 0 ? lengths[lengths.length - 1] : 1;
+    for (let ci = 0; ci < curves.length; ci++) {
+      const seg = curves[ci];
+      const segPts = seg.getPoints(seg instanceof THREE.LineCurve3 ? 12 : 28);
+      for (let j = ci === 0 ? 0 : 1; j < segPts.length; j++) {
+        const pt = segPts[j].clone();
+        if (rawPts.length > 0) {
+          rawDist.push(rawDist[rawDist.length - 1] + pt.distanceTo(rawPts[rawPts.length - 1]));
+        }
+        rawPts.push(pt);
+      }
+    }
+    total = rawDist[rawDist.length - 1] || 1;
+  } else {
+    const sampled = curve.getSpacedPoints(rawSteps);
+    for (let i = 0; i < sampled.length; i++) {
+      rawPts.push(sampled[i].clone());
+      if (i > 0) {
+        total += sampled[i].distanceTo(sampled[i - 1]);
+        rawDist.push(total);
+      }
+    }
+  }
+
   const samples = 600;
-  const rawPts = curve.getSpacedPoints(samples);
   const points: THREE.Vector3[] = [];
   const tangents: THREE.Vector3[] = [];
-  const distances: number[] = [0];
+  const distances: number[] = [];
 
-  let total = 0;
-  for (let i = 0; i < rawPts.length; i++) {
-    points.push(rawPts[i].clone());
-    if (i > 0) {
-      total += rawPts[i].distanceTo(rawPts[i - 1]);
-      distances.push(total);
+  let cursor = 0;
+  for (let i = 0; i <= samples; i++) {
+    const targetD = (i / samples) * total;
+    while (cursor < rawDist.length - 2 && rawDist[cursor + 1] < targetD) {
+      cursor++;
     }
+    const segLen = Math.max(0.00001, rawDist[cursor + 1] - rawDist[cursor]);
+    const alpha = THREE.MathUtils.clamp((targetD - rawDist[cursor]) / segLen, 0, 1);
+    const pt = new THREE.Vector3().lerpVectors(rawPts[cursor], rawPts[cursor + 1], alpha);
+    points.push(pt);
+    distances.push(targetD);
   }
 
   for (let i = 0; i < points.length; i++) {
     const prev = points[Math.max(0, i - 1)];
     const next = points[Math.min(points.length - 1, i + 1)];
-    tangents.push(new THREE.Vector3().subVectors(next, prev).normalize());
+    const t = new THREE.Vector3().subVectors(next, prev);
+    if (t.lengthSq() < 1e-6) t.set(1, 0, 0);
+    else t.normalize();
+    tangents.push(t);
   }
 
   function sampleAt(dist: number, outPos: THREE.Vector3, outTan?: THREE.Vector3): void {

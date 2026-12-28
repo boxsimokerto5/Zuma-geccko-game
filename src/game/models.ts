@@ -535,7 +535,7 @@ export function buildRescueTrap(
 }
 
 function buildTrackChannelGeometry(lut: TrackLUT, halfWidth: number, yOffset: number): THREE.BufferGeometry {
-  const segs = 280;
+  const segs = 360;
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];

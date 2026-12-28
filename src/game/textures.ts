@@ -34,8 +34,17 @@ function configureDataTexture(
   return tex;
 }
 
+const THEME_BG_URLS: Record<string, string> = {
+  meadow: '/src/assets/images/jungle_meadow_bg_1798447290530.jpg',
+  sunnyGrove: '/src/assets/images/sunny_grove_bg_1798448692896.jpg',
+  orchid: '/src/assets/images/orchid_valley_bg_1798448693668.jpg',
+  goldenGlade: '/src/assets/images/golden_glade_bg_1798448693991.jpg',
+  bamboo: '/src/assets/images/bamboo_forest_bg_1798448695131.jpg',
+  sunTemple: '/src/assets/images/scarab_temple_bg_1798448693051.jpg',
+};
+
 const ASSET_URLS = {
-  meadowBg: '/src/assets/images/jungle_meadow_bg_1798447290530.jpg',
+  meadowBg: THEME_BG_URLS.meadow,
   scarab: '/src/assets/images/scarab_shooter_1798447293488.jpg',
   explorerPanic: '/src/assets/images/explorer_panic_1798447295111.jpg',
   explorerHappy: '/src/assets/images/explorer_happy_1798447296703.jpg',
@@ -461,8 +470,8 @@ export function createJungleMeadowTexture(
   }
 
   const tex = configureColorTexture(canvas, maxAnisotropy);
-  const tint = theme.id === 'meadow' ? undefined : theme.floorBase;
-  return attachSpriteImage(tex, ASSET_URLS.meadowBg, 'none', undefined, tint);
+  const bgUrl = THEME_BG_URLS[theme.id] ?? ASSET_URLS.meadowBg;
+  return attachSpriteImage(tex, bgUrl, 'none');
 }
 
 // Layered cartoon tropical bush canopy sprite texture for lush perimeter depth
