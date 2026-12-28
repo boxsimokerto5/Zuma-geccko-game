@@ -242,4 +242,55 @@
   transform: translateY(1px) scale(0.97);
 }
 
+.zuma-stone-tablet {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(255, 240, 195, 0.12) 0%, transparent 42%),
+    radial-gradient(circle at 84% 88%, rgba(30, 22, 16, 0.35) 0%, transparent 50%),
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 3px,
+      transparent 3px,
+      transparent 14px
+    ),
+    linear-gradient(180deg, #8b7b66 0%, #6f614f 45%, #55493b 100%);
+  border: 4px solid #3c3227;
+  box-shadow:
+    inset 0 3px 0 rgba(255, 242, 210, 0.34),
+    inset 0 -5px 0 rgba(36, 28, 20, 0.6),
+    inset 0 0 0 2px #b7a281,
+    0 18px 42px rgba(6, 16, 6, 0.68),
+    0 6px 0 #2b231b;
+}
 
+.zuma-stone-row {
+  background:
+    linear-gradient(180deg, rgba(58, 49, 39, 0.92) 0%, rgba(44, 36, 28, 0.96) 100%);
+  border: 2px solid #9e8969;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 236, 196, 0.14),
+    0 2px 0 rgba(34, 27, 20, 0.65);
+}
+
+.zuma-stone-circle-btn {
+  background:
+    radial-gradient(circle at 32% 28%, #a9987e 0%, #7c6e59 62%, #594d3d 100%);
+  border: 2.5px solid #e6c67c;
+  color: #fff3cf;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 244, 214, 0.38),
+    inset 0 -2px 3px rgba(32, 24, 16, 0.65),
+    0 3px 0 #31271e,
+    0 5px 12px rgba(0, 0, 0, 0.42);
+  transition: transform 130ms ease, filter 130ms ease;
+}
+
+.zuma-stone-circle-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.zuma-stone-circle-btn:active {
+  transform: translateY(1px) scale(0.96);
+}

@@ -11,16 +11,21 @@ import {
   Star,
   Shield,
   Music,
+  HelpCircle,
 } from 'lucide-react';
+import { StoneGuideModal } from './components/StoneGuideModal';
 import { ZumaEngine } from './game/engine';
 import {
   DIFFICULTIES,
   DifficultyId,
+  GameMode,
   HudSnapshot,
   INITIAL_HUD,
   MARBLE_COLORS,
   MusicTrack,
 } from './game/types';
+
+const HIDE_GUIDE_STORAGE_KEY = 'zuma_hide_guide_v1';
 
 const DIFFICULTY_ORDER: DifficultyId[] = ['easy', 'medium', 'hard'];
 
@@ -241,6 +246,53 @@ export default function App() {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const engineRef = useRef<ZumaEngine | null>(null);
   const [hud, setHud] = useState<HudSnapshot>(INITIAL_HUD);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [pendingMode, setPendingMode] = useState<GameMode | null>(null);
+  const [hideGuideAuto, setHideGuideAuto] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(HIDE_GUIDE_STORAGE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleHideGuide = (next: boolean) => {
+    setHideGuideAuto(next);
+    try {
+      if (next) localStorage.setItem(HIDE_GUIDE_STORAGE_KEY, '1');
+      else localStorage.removeItem(HIDE_GUIDE_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
+  };
+
+  const handleRequestStart = (mode: GameMode) => {
+    if (!hideGuideAuto) {
+      setPendingMode(mode);
+      setGuideOpen(true);
+      return;
+    }
+    engineRef.current?.startGame(mode);
+  };
+
+  const handleConfirmGuideStart = () => {
+    const mode = pendingMode;
+    setGuideOpen(false);
+    setPendingMode(null);
+    if (mode) {
+      engineRef.current?.startGame(mode);
+    }
+  };
+
+  const handleOpenGuideInfo = () => {
+    setPendingMode(null);
+    setGuideOpen(true);
+  };
+
+  const handleCloseGuide = () => {
+    setGuideOpen(false);
+    setPendingMode(null);
+  };
 
   useEffect(() => {
     const el = mountRef.current;
@@ -503,6 +555,17 @@ export default function App() {
             <GecckoBrandLogo className="w-20 sm:w-32 [@media(max-height:500px)]:w-20" strongHalo />
           </div>
 
+          {/* Stone Help Button top-right */}
+          <button
+            type="button"
+            onClick={handleOpenGuideInfo}
+            aria-label="Petunjuk permainan"
+            title="Petunjuk permainan"
+            className="pointer-events-auto zuma-stone-circle-btn fixed top-3 right-3 sm:top-4 sm:right-5 z-40 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer"
+          >
+            <HelpCircle className="w-5 h-5 sm:w-5.5 sm:h-5.5 drop-shadow" strokeWidth={2.4} />
+          </button>
+
           <div className="px-4 [@media(max-height:500px)]:scale-85">
             <ZumaTitleEmblem />
           </div>
@@ -640,7 +703,7 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
-                  onClick={() => engineRef.current?.startGame('rescue')}
+                  onClick={() => handleRequestStart('rescue')}
                   className="stone-btn-primary font-display text-sm sm:text-base font-black tracking-wider px-6 py-2 rounded-full flex items-center gap-2 whitespace-nowrap cursor-pointer"
                 >
                   <Shield className="w-4 h-4 fill-current" />
@@ -648,14 +711,14 @@ export default function App() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => engineRef.current?.startGame('arcade')}
+                  onClick={() => handleRequestStart('arcade')}
                   className="stone-btn-jade font-display text-xs sm:text-sm font-bold tracking-wider px-4 py-2 rounded-full whitespace-nowrap cursor-pointer"
                 >
                   Klasik
                 </button>
                 <button
                   type="button"
-                  onClick={() => engineRef.current?.startGame('gauntlet')}
+                  onClick={() => handleRequestStart('gauntlet')}
                   className="stone-btn-jade font-display text-xs sm:text-sm font-bold tracking-wider px-4 py-2 rounded-full whitespace-nowrap cursor-pointer"
                 >
                   Tantangan
@@ -730,6 +793,14 @@ export default function App() {
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Ulangi Level</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenGuideInfo}
+                className="stone-btn-jade font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <HelpCircle className="w-4 h-4" />
+                <span>Petunjuk Permainan</span>
               </button>
               <button
                 type="button"
@@ -865,6 +936,17 @@ export default function App() {
           </div>
         </div>
       )}
+
+      {/* Carved-Stone Zuma How-To-Play Guide Modal */}
+      <StoneGuideModal
+        open={guideOpen}
+        pendingMode={pendingMode}
+        hideAuto={hideGuideAuto}
+        brandLogo={<GecckoBrandLogo className="w-24 sm:w-28" strongHalo />}
+        onToggleHideAuto={handleToggleHideGuide}
+        onConfirm={handleConfirmGuideStart}
+        onClose={handleCloseGuide}
+      />
     </div>
   );
 }
